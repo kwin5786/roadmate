@@ -78,6 +78,19 @@
        completely into the background. One number; the fade follows it. */
     --hero-h: 460px;
 
+    /* The launch screens' free-standing text. Defaults are the daytime look, so
+       nothing changes at midday; a mood class on <body> overrides them. */
+    --ink: #0f2f1f;
+    --ink-brand: #143d29;
+    --ink-soft: #64748b;
+    --ink-link: #2d6a4f;
+    --ink-faint: #94a3b8;
+    --nt-color: #1b4332;
+    --nt-border: #c5e2d3;
+    --nt-bg: rgba(255,255,255,.6);
+    --nt-ico: #e1f0e8;
+    --page-bg: #f2f8f5;
+
     --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-head: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
@@ -91,14 +104,15 @@
     min-height: 100dvh;
     font-family: var(--font-body);
     color: var(--slate-700);
-    background-color: var(--forest-50);
-    background-image: radial-gradient(rgba(20,61,41,.05) 1px, transparent 1px);
-    background-size: 16px 16px;
+    background-color: var(--page-bg);
+    background-image: none;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
   .app {
+    position: relative;
+    z-index: 1;
     max-width: 480px;
     margin: 0 auto;
     padding: max(28px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
@@ -108,6 +122,101 @@
     flex-direction: column;
   }
 
+  /* ---------- The arrival: a sky that follows the clock ---------- */
+  /* Every colour below comes from a mood set on <body> by the phone's own clock.
+     Fixed, behind everything, and gone the moment a trip screen opens. Transform and
+     opacity only, so none of it costs layout. */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 46%,
+      var(--sky-low) 78%, var(--sky-foot) 100%);
+  }
+  body.is-trip .sky { display: none; }
+
+  .sky-grain {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(var(--dot-ink) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* Sun by day, moon by night; the hour decides where it sits. */
+  .sky-orb {
+    position: absolute;
+    width: var(--orb-size, 74px);
+    height: var(--orb-size, 74px);
+    left: var(--orb-x, 50%);
+    top: var(--orb-y, 20%);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--orb);
+    box-shadow: 0 0 var(--orb-blur, 60px) var(--orb-spread, 24px) var(--orb-glow);
+  }
+  .sky-orb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--orb-crater);
+    opacity: var(--moon-a);
+  }
+
+  .sky-stars { position: absolute; inset: 0 0 50% 0; opacity: var(--star-a); }
+  .sky-star { position: absolute; border-radius: 50%; background: #fff; }
+
+  .sky-cloud { position: absolute; left: 0; color: var(--cloud); opacity: var(--cloud-a); }
+  .sky-cloud svg { display: block; width: 100%; height: auto; }
+  .sky-cloud-1 { top: 4%;  width: 42%; transform: translateX(56vw); }
+  .sky-cloud-2 { top: 12%; width: 28%; transform: translateX(8vw); }
+  .sky-cloud-3 { top: 20%; width: 50%; transform: translateX(32vw); }
+
+  .sky-bird { position: absolute; color: var(--bird); opacity: var(--bird-a); }
+  .sky-bird svg { display: block; width: 100%; height: auto; }
+  .sky-bird-1 { top: 21%; width: 22px; }
+  .sky-bird-2 { top: 25%; width: 16px; }
+  .sky-bird-3 { top: 18%; width: 13px; }
+
+  /* The icon's contour lines, carried into the scene. */
+  .sky-topo {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 14%;
+    height: 46%;
+    color: var(--topo);
+    opacity: var(--topo-a);
+  }
+  .sky-topo svg { display: block; width: 100%; height: 100%; }
+  .sky-topo path { fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+  .sky-mist {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: 28%;
+    height: 70px;
+    background: linear-gradient(180deg, transparent, var(--mist) 55%, transparent);
+    opacity: var(--mist-a);
+    filter: blur(6px);
+  }
+
+  /* Each ridge fills to the foot of the screen, so no sky shows between them. */
+  .sky-ridge { position: absolute; left: -12%; bottom: 0; width: 124%; display: block; }
+  .sky-ridge-far  { height: 46%; color: var(--r-far); }
+  .sky-ridge-mid  { height: 34%; color: var(--r-mid); }
+  .sky-ridge-near { height: 23%; color: var(--r-near); }
+
+  .sky-lane { position: absolute; left: -12%; right: -12%; bottom: 9%; height: 14%; }
+  .sky-road { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sky-road path { fill: none; stroke: var(--road); stroke-width: 3; stroke-linecap: round; }
+  .sky-car { position: absolute; left: -10%; top: 63%; width: 30px; margin-left: -15px; }
+  .sky-car svg { display: block; width: 100%; height: auto; }
+  .sky-beam { opacity: var(--beam-a); }
+
   /* ---------- Brand ---------- */
   .brand {
     display: flex;
@@ -116,21 +225,19 @@
     margin-bottom: 28px;
   }
   .brand-mark {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: block;
     border-radius: 11px;
-    background: var(--forest-600);
-    display: grid;
-    place-items: center;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 6px 16px -5px rgba(0,0,0,.45);
   }
-  .brand-mark svg { width: 20px; height: 20px; }
   .brand-name {
     font-family: var(--font-head);
     font-weight: 700;
     font-size: 20px;
     letter-spacing: -0.02em;
-    color: var(--forest-700);
+    color: var(--ink-brand);
   }
 
   /* ---------- Screens ---------- */
@@ -143,14 +250,14 @@
     font-size: 30px;
     line-height: 1.1;
     letter-spacing: -0.025em;
-    color: var(--forest-800);
+    color: var(--ink);
     margin: 0 0 8px;
   }
   .lede {
     margin: 0 0 24px;
     font-size: 15px;
     line-height: 1.5;
-    color: var(--slate-500);
+    color: var(--ink-soft);
   }
 
   .back {
@@ -163,7 +270,7 @@
     border: 0;
     border-radius: var(--r-pill);
     background: transparent;
-    color: var(--forest-500);
+    color: var(--ink-link);
     font: 600 14px var(--font-body);
     cursor: pointer;
   }
@@ -253,10 +360,10 @@
     width: 100%;
     margin-top: 12px;
     padding: 16px 18px;
-    border: 1.5px dashed var(--forest-200);
+    border: 1.5px dashed var(--nt-border);
     border-radius: var(--r-tile);
-    background: rgba(255,255,255,.6);
-    color: var(--forest-600);
+    background: var(--nt-bg);
+    color: var(--nt-color);
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -266,7 +373,7 @@
     width: 36px;
     height: 36px;
     border-radius: 12px;
-    background: var(--forest-100);
+    background: var(--nt-ico);
     display: grid;
     place-items: center;
     flex: none;
@@ -365,7 +472,7 @@
   .pin-hint {
     text-align: center;
     font-size: 13px;
-    color: var(--slate-400);
+    color: var(--ink-faint);
   }
 
   /* ---------- Identity ---------- */
@@ -454,7 +561,7 @@
     margin-top: 18px;
     border: 0;
     background: none;
-    color: var(--forest-500);
+    color: var(--ink-link);
     font: 600 14px var(--font-body);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -616,13 +723,13 @@
     cursor: pointer;
   }
   .cover-btn:disabled { opacity: .6; cursor: default; }
-  .cover-msg { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--slate-500); }
+  .cover-msg { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
   .cover-msg:empty { display: none; }
   .cover-msg.is-error { color: var(--terra-600); }
   .tf { display: block; margin-bottom: 16px; }
   .tf-l { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .07em;
-    text-transform: uppercase; color: var(--slate-500); }
-  .tf-l i { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--slate-400); }
+    text-transform: uppercase; color: var(--ink-soft); }
+  .tf-l i { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink-faint); }
   .tf-i {
     width: 100%;
     padding: 13px 14px;
@@ -1828,6 +1935,79 @@
     .pack-tick:active { transform: scale(.9); }
     .tl-card { transition: transform .3s var(--ease-spring); }
     .tl-row:active .tl-card { transform: scale(.985); }
+
+    /* -- The arrival -- */
+    .brand-mark { animation: mark-in .6s var(--ease-spring) both; }
+    @keyframes mark-in {
+      from { transform: scale(.4) rotate(-12deg); opacity: 0; }
+      to   { transform: none; opacity: 1; }
+    }
+    .brand-name { animation: name-rise .5s var(--ease-spring) .3s both; }
+    .screen.is-active h1 { animation: name-rise .5s var(--ease-spring) .38s both; }
+    @keyframes name-rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* `backwards` and not `both`, so a card's press-down still works afterwards. */
+    .trip-list .trip-card { animation: card-arrive .55s var(--ease-spring) backwards; }
+    .trip-list .trip-card:nth-child(2) { animation-delay: .07s; }
+    .trip-list .trip-card:nth-child(3) { animation-delay: .14s; }
+    .trip-list .trip-card:nth-child(4) { animation-delay: .21s; }
+    .trip-list .trip-card:nth-child(5) { animation-delay: .28s; }
+    .trip-list .trip-card:nth-child(n+6) { animation-delay: .35s; }
+    .new-trip { animation: card-arrive .55s var(--ease-spring) .2s backwards; }
+    @keyframes card-arrive {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* The road draws itself, then the car sets off down it. */
+    .sky-road path { stroke-dasharray: 600; animation: road-draw 1.4s cubic-bezier(.22,.61,.36,1) .25s both; }
+    @keyframes road-draw { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+    .sky-car { animation: drive 22s linear .9s infinite both; }
+    @keyframes drive {
+      0%   { left: -10%; top: 63%; transform: translateY(-50%) rotate(2deg); }
+      25%  { left: 25%;  top: 57%; transform: translateY(-50%) rotate(0deg); }
+      50%  { left: 50%;  top: 64%; transform: translateY(-50%) rotate(4deg); }
+      64%  { left: 64%;  top: 43%; transform: translateY(-50%) rotate(-8deg); }
+      82%  { left: 82%;  top: 24%; transform: translateY(-50%) rotate(-10deg); }
+      100% { left: 112%; top: 23%; transform: translateY(-50%) rotate(-4deg); }
+    }
+
+    /* Slow enough that you can't catch them moving. */
+    .sky-ridge-far  { animation: ridge-a 80s ease-in-out infinite alternate; }
+    .sky-ridge-mid  { animation: ridge-b 64s ease-in-out infinite alternate; }
+    .sky-ridge-near { animation: ridge-c 52s ease-in-out infinite alternate; }
+    @keyframes ridge-a { from { transform: translateX(0); } to { transform: translateX(26px); } }
+    @keyframes ridge-b { from { transform: translateX(0); } to { transform: translateX(-34px); } }
+    @keyframes ridge-c { from { transform: translateX(0); } to { transform: translateX(18px); } }
+
+    /* Negative delays start them already spread across the sky. */
+    .sky-cloud { animation: cloud-cross linear infinite; }
+    .sky-cloud-1 { animation-duration: 64s; animation-delay: -12s; }
+    .sky-cloud-2 { animation-duration: 86s; animation-delay: -54s; }
+    .sky-cloud-3 { animation-duration: 52s; animation-delay: -30s; }
+    @keyframes cloud-cross {
+      from { transform: translateX(112vw); }
+      to   { transform: translateX(-60vw); }
+    }
+
+    .sky-bird { animation: bird-fly linear infinite; }
+    .sky-bird-1 { animation-duration: 26s; animation-delay: -4s; }
+    .sky-bird-2 { animation-duration: 34s; animation-delay: -19s; }
+    .sky-bird-3 { animation-duration: 30s; animation-delay: -11s; }
+    @keyframes bird-fly {
+      from { transform: translate(-40px, 0); }
+      50%  { transform: translate(50vw, -14px); }
+      to   { transform: translate(120vw, 4px); }
+    }
+    .sky-wing { animation: wing-flap .5s ease-in-out infinite alternate;
+      transform-origin: center; transform-box: fill-box; }
+    @keyframes wing-flap { from { transform: scaleY(.55); } to { transform: scaleY(1.15); } }
+
+    .sky-star { animation: star-twinkle ease-in-out infinite alternate; }
+    @keyframes star-twinkle { from { opacity: .15; } to { opacity: 1; } }
   }
 
   /* ---------- Save as PDF: the browser's own print, Summary only (Session G) ---------- */
@@ -1859,15 +2039,46 @@
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="brand">
-    <div class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#e1f0e8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 19c3-1 4-4 6-7s4-5 10-6"/>
-        <circle cx="4" cy="19" r="1.6" fill="#e9a341" stroke="none"/>
-        <circle cx="20" cy="6" r="1.6" fill="#d95d39" stroke="none"/>
+<div class="sky" id="sky" aria-hidden="true">
+  <div class="sky-grain"></div>
+  <div class="sky-orb"></div>
+  <div class="sky-stars" id="sky-stars"></div>
+  <div class="sky-topo"><svg viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path d="M-20 34 C60 14 130 48 210 28 S340 6 420 22"/>
+    <path d="M-20 62 C50 42 140 78 220 56 S350 34 420 50"/>
+    <path d="M-20 92 C70 72 120 108 205 86 S345 64 420 80"/>
+    <path d="M-20 122 C60 104 135 138 215 116 S340 96 420 110"/>
+    <path d="M-20 152 C55 136 130 166 210 146 S350 126 420 140"/>
+    <path d="M-20 182 C65 168 125 194 205 176 S345 158 420 170"/>
+  </svg></div>
+  <div class="sky-cloud sky-cloud-1"><svg viewBox="0 0 120 50" fill="currentColor"><ellipse cx="38" cy="32" rx="30" ry="15"/><ellipse cx="66" cy="25" rx="26" ry="19"/><ellipse cx="90" cy="33" rx="24" ry="14"/><rect x="34" y="33" width="58" height="14" rx="7"/></svg></div>
+  <div class="sky-cloud sky-cloud-2"><svg viewBox="0 0 120 50" fill="currentColor"><ellipse cx="42" cy="32" rx="28" ry="14"/><ellipse cx="70" cy="27" rx="24" ry="18"/><rect x="38" y="33" width="54" height="13" rx="6.5"/></svg></div>
+  <div class="sky-cloud sky-cloud-3"><svg viewBox="0 0 120 50" fill="currentColor"><ellipse cx="36" cy="33" rx="32" ry="15"/><ellipse cx="68" cy="26" rx="28" ry="20"/><ellipse cx="94" cy="34" rx="22" ry="13"/><rect x="32" y="34" width="62" height="13" rx="6.5"/></svg></div>
+  <div class="sky-bird sky-bird-1"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path class="sky-wing" d="M1 7 Q6 1 11 7 Q16 1 21 7"/></svg></div>
+  <div class="sky-bird sky-bird-2"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="sky-wing" d="M1 7 Q6 2 11 7 Q16 2 21 7"/></svg></div>
+  <div class="sky-bird sky-bird-3"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path class="sky-wing" d="M1 7 Q6 2 11 7 Q16 2 21 7"/></svg></div>
+  <div class="sky-mist"></div>
+  <svg class="sky-ridge sky-ridge-far"  viewBox="0 0 1200 220" preserveAspectRatio="none" fill="currentColor"><path d="M0 220 L0 126 C130 74 220 142 340 112 C460 82 530 22 650 62 C770 102 850 152 970 122 C1090 92 1150 112 1200 98 L1200 220 Z"/></svg>
+  <svg class="sky-ridge sky-ridge-mid"  viewBox="0 0 1200 220" preserveAspectRatio="none" fill="currentColor"><path d="M0 220 L0 150 C120 118 210 160 330 138 C450 116 520 70 640 92 C760 114 840 160 960 140 C1080 120 1140 136 1200 120 L1200 220 Z"/></svg>
+  <svg class="sky-ridge sky-ridge-near" viewBox="0 0 1200 220" preserveAspectRatio="none" fill="currentColor"><path d="M0 220 L0 170 C110 146 180 180 300 166 C420 152 470 112 590 128 C710 144 790 184 900 170 C1010 156 1120 166 1200 150 L1200 220 Z"/></svg>
+  <div class="sky-lane">
+    <svg class="sky-road" viewBox="0 0 500 70" preserveAspectRatio="none"><path d="M -40 46 C 90 18, 200 62, 320 30 C 400 10, 440 26, 500 16"/></svg>
+    <div class="sky-car">
+      <svg viewBox="0 0 60 26" fill="none">
+        <path class="sky-beam" d="M50 13 L60 7 L60 19 Z" fill="#ffe6a8"/>
+        <path d="M8 18.5h40v-5l-7-5H17l-5 5H8z" fill="var(--car-body)" stroke="var(--car-ink)" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M17 13.5h9v-4h-6z" fill="var(--car-glass)"/>
+        <path d="M28 13.5h11l-4-4h-7z" fill="var(--car-glass)"/>
+        <circle cx="17" cy="19.5" r="3.4" fill="var(--car-ink)"/>
+        <circle cx="40" cy="19.5" r="3.4" fill="var(--car-ink)"/>
+        <rect class="sky-beam" x="46" y="11" width="4" height="3" rx="1.5" fill="#ffe6a8"/>
       </svg>
     </div>
+  </div>
+</div>
+<main class="app">
+  <header class="brand">
+    <img class="brand-mark" src="icon-192.png" alt="" width="36" height="36">
     <span class="brand-name">Roadmate</span>
   </header>
 
@@ -2324,8 +2535,9 @@
     document.body.classList.toggle("is-trip", onTrip);
     // Installed to the home screen, the status bar takes this colour: dark on the trip
     // screens, light on the launch screens.
+    if (!onTrip) applyMood();
     var tc = document.querySelector('meta[name="theme-color"]');
-    if (tc) tc.setAttribute("content", onTrip ? "#1b4332" : "#f2f8f5");
+    if (tc) tc.setAttribute("content", onTrip ? "#1b4332" : (MOODS[moodKey] || MOODS.day)["--sky-top"]);
     $("pill-nav").hidden = !onTrip;
     $("pill-nav").querySelectorAll(".pn-item").forEach(function (b) {
       var on = b.getAttribute("data-nav") === name;
@@ -5851,6 +6063,134 @@
   document.querySelectorAll("[data-back]").forEach(function (btn) {
     btn.addEventListener("click", function () { show(btn.getAttribute("data-back")); });
   });
+
+  /* ---------- The arrival: a sky that follows the clock ---------- */
+  // Four moods. Each is only a set of colours; nothing on screen knows the time of day.
+  // Dawn and dusk are dark overhead and light at the horizon, which is why the heading
+  // goes light while the low "Start a new trip" button stays dark.
+  var MOODS = {
+    dawn: {
+      "--sky-top":"#44507e", "--sky-mid":"#815d7e", "--sky-low":"#e2938a", "--sky-foot":"#f7c89c",
+      "--dot-ink":"rgba(255,255,255,.10)",
+      "--orb-size":"74px", "--orb-blur":"60px", "--orb-spread":"24px", "--orb":"#ffd0a0", "--orb-glow":"rgba(255,186,122,.45)", "--orb-crater":"transparent", "--moon-a":"0",
+      "--star-a":".25", "--cloud":"#ffd9c9", "--cloud-a":".5", "--bird":"#5a4a63", "--bird-a":".8",
+      "--mist":"rgba(255,255,255,.75)", "--mist-a":".9", "--topo":"#ffffff", "--topo-a":".13",
+      "--r-far":"#b7bfd6", "--r-mid":"#8a8aa8", "--r-near":"#3f4f48", "--road":"rgba(255,255,255,.35)",
+      "--beam-a":".4", "--car-body":"#f3eaf4", "--car-ink":"#3a2f50", "--car-glass":"#b9a6c4",
+      "--ink":"#fdf1e7", "--ink-brand":"#fdf1e7", "--ink-soft":"#4a3550", "--ink-link":"#4a3550",
+      "--ink-faint":"#6b5570", "--nt-color":"#4a3550", "--nt-border":"rgba(74,53,80,.35)",
+      "--nt-bg":"rgba(255,255,255,.40)", "--nt-ico":"rgba(255,255,255,.55)", "--page-bg":"#f7c89c"
+    },
+    day: {
+      "--sky-top":"#9ccfe0", "--sky-mid":"#cfe8e6", "--sky-low":"#e8f4ee", "--sky-foot":"#f2f8f5",
+      "--dot-ink":"rgba(20,61,41,.05)",
+      "--orb-size":"74px", "--orb-blur":"60px", "--orb-spread":"24px", "--orb":"#fff2c4", "--orb-glow":"rgba(250,214,130,.55)", "--orb-crater":"transparent", "--moon-a":"0",
+      "--star-a":"0", "--cloud":"#ffffff", "--cloud-a":".92", "--bird":"#46685a", "--bird-a":".75",
+      "--mist":"rgba(255,255,255,.6)", "--mist-a":"0", "--topo":"#143d29", "--topo-a":".07",
+      "--r-far":"#c5e2d3", "--r-mid":"#93ccae", "--r-near":"#4f9a77", "--road":"rgba(255,255,255,.55)",
+      "--beam-a":"0", "--car-body":"#ffffff", "--car-ink":"#235c42", "--car-glass":"#9fc4b2",
+      "--ink":"#0f2f1f", "--ink-brand":"#143d29", "--ink-soft":"#64748b", "--ink-link":"#2d6a4f",
+      "--ink-faint":"#94a3b8", "--nt-color":"#1b4332", "--nt-border":"#c5e2d3",
+      "--nt-bg":"rgba(255,255,255,.6)", "--nt-ico":"#e1f0e8", "--page-bg":"#f2f8f5"
+    },
+    dusk: {
+      "--sky-top":"#27456b", "--sky-mid":"#8a5a74", "--sky-low":"#d9693f", "--sky-foot":"#f0a95e",
+      "--dot-ink":"rgba(255,255,255,.08)",
+      "--orb-size":"74px", "--orb-blur":"60px", "--orb-spread":"24px", "--orb":"#ffb066", "--orb-glow":"rgba(255,140,66,.5)", "--orb-crater":"transparent", "--moon-a":"0",
+      "--star-a":".3", "--cloud":"#f6b48c", "--cloud-a":".42", "--bird":"#3a2b33", "--bird-a":".55",
+      "--mist":"rgba(255,220,190,.5)", "--mist-a":".35", "--topo":"#ffe0c4", "--topo-a":".12",
+      "--r-far":"#8f8a97", "--r-mid":"#4e5a52", "--r-near":"#2c3e35", "--road":"rgba(255,220,180,.35)",
+      "--beam-a":".85", "--car-body":"#f6f1ec", "--car-ink":"#2b2b33", "--car-glass":"#b6a9ae",
+      "--ink":"#fff1e4", "--ink-brand":"#fff1e4", "--ink-soft":"#3b2630", "--ink-link":"#3b2630",
+      "--ink-faint":"#5c4049", "--nt-color":"#3b2630", "--nt-border":"rgba(59,38,48,.35)",
+      "--nt-bg":"rgba(255,255,255,.35)", "--nt-ico":"rgba(255,255,255,.5)", "--page-bg":"#f0a95e"
+    },
+    night: {
+      "--sky-top":"#040a12", "--sky-mid":"#0a1620", "--sky-low":"#0f2028", "--sky-foot":"#13282a",
+      "--dot-ink":"rgba(255,255,255,.05)",
+      "--orb-size":"46px", "--orb-blur":"26px", "--orb-spread":"7px", "--orb":"#e9f1f6", "--orb-glow":"rgba(200,220,240,.3)",
+      "--orb-crater":"radial-gradient(circle at 62% 38%, rgba(150,170,190,.5) 0 12%, transparent 13%), radial-gradient(circle at 38% 64%, rgba(150,170,190,.4) 0 9%, transparent 10%)",
+      "--moon-a":"1", "--star-a":"1", "--cloud":"#1b2c38", "--cloud-a":".55", "--bird":"#000", "--bird-a":"0",
+      "--mist":"rgba(140,180,200,.25)", "--mist-a":".4", "--topo":"#86cfaa", "--topo-a":".10",
+      "--r-far":"#24413a", "--r-mid":"#1a3029", "--r-near":"#10201b", "--road":"rgba(180,220,235,.22)",
+      "--beam-a":"1", "--car-body":"#dfeaf2", "--car-ink":"#060f14", "--car-glass":"#51707f",
+      "--ink":"#eaf4ee", "--ink-brand":"#eaf4ee", "--ink-soft":"#a9c6b7", "--ink-link":"#86cfaa",
+      "--ink-faint":"#7e9c8c", "--nt-color":"#a9c6b7", "--nt-border":"rgba(169,198,183,.3)",
+      "--nt-bg":"rgba(255,255,255,.06)", "--nt-ico":"rgba(255,255,255,.1)", "--page-bg":"#040a12"
+    }
+  };
+  var moodKey = "day";
+
+  function moodFor(h) {
+    if (h >= 5 && h < 8) return "dawn";
+    if (h >= 8 && h < 17) return "day";
+    if (h >= 17 && h < 20) return "dusk";
+    return "night";
+  }
+
+  // The sun gets the full arc, so it rises and sets behind the hills. The moon keeps to a
+  // higher, flatter one: anything mid-screen ends up hidden behind the trip cards.
+  function orbPosition(h) {
+    var RISE = 5, SET = 20, sun = (h >= RISE && h < SET), t;
+    if (sun) t = (h - RISE) / (SET - RISE);
+    else t = ((h < RISE ? h + 24 : h) - SET) / (24 - SET + RISE);
+    // The sun gets the whole sky: a soft disc behind the heading at noon reads fine, and
+    // it rises and sets behind the hills. The moon is small and hard-edged, so it keeps to
+    // the top right, clear of the heading and clear of the wordmark on the left.
+    if (sun) {
+      return { x: (8 + 84 * t).toFixed(1) + "%", y: (74 - 62 * Math.sin(Math.PI * t)).toFixed(1) + "%" };
+    }
+    return { x: (60 + 34 * t).toFixed(1) + "%", y: (9 - 3 * Math.sin(Math.PI * t)).toFixed(1) + "%" };
+  }
+
+  function applyMood() {
+    var d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    var key = moodFor(h), m = MOODS[key];
+    moodKey = key;
+    var st = document.body.style;
+    Object.keys(m).forEach(function (k) { st.setProperty(k, m[k]); });
+    var pos = orbPosition(h);
+    st.setProperty("--orb-x", pos.x);
+    st.setProperty("--orb-y", pos.y);
+  }
+
+  // Stars are placed once and twinkle on their own clocks.
+  (function buildStars() {
+    var box = $("sky-stars");
+    if (!box) return;
+    var html = "";
+    for (var i = 0; i < 26; i++) {
+      var s = (i % 5 === 0) ? 3 : 2;
+      html += '<span class="sky-star" style="left:' + (Math.random() * 98).toFixed(1) + '%;top:' +
+        (Math.random() * 96).toFixed(1) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' +
+        (2 + Math.random() * 4).toFixed(1) + 's;animation-delay:-' + (Math.random() * 5).toFixed(1) + 's"></span>';
+    }
+    box.innerHTML = html;
+  })();
+
+  // The hills lag behind the page as it scrolls. `translate` composes with the drift
+  // animation's `transform`, so the two never fight.
+  (function parallax() {
+    var layers = [
+      [document.querySelector(".sky-ridge-far"), .06],
+      [document.querySelector(".sky-ridge-mid"), .11],
+      [document.querySelector(".sky-ridge-near"), .17],
+      [document.querySelector(".sky-topo"), .04]
+    ].filter(function (l) { return l[0]; });
+    var queued = false;
+    window.addEventListener("scroll", function () {
+      if (queued || document.body.classList.contains("is-trip")) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        var y = window.scrollY || 0;
+        layers.forEach(function (l) { l[0].style.translate = "0 " + (y * l[1]).toFixed(1) + "px"; });
+      });
+    }, { passive: true });
+  })();
+
+  applyMood();
+  setInterval(function () { if (!document.body.classList.contains("is-trip")) applyMood(); }, 600000);
 
   /* ---------- Boot ---------- */
   storeDel(LEGACY_MEMBER_KEY);
