@@ -1057,6 +1057,79 @@
     display: grid; place-items: center;
   }
   .tl-add-icon svg { width: 18px; height: 18px; }
+
+  /* Foot of every day: Add stop (left, wide) and End trip (right). */
+  .tl-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .tl-actions .tl-add { flex: 1; min-width: 0; margin-top: 0; }
+  .tl-end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1.5px dashed rgba(217,93,57,.55);
+    border-radius: var(--r-tile);
+    background: rgba(217,93,57,.08);
+    color: #f3a58c;
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+  .tl-end svg { width: 18px; height: 18px; }
+  .tl-ended {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: var(--r-tile);
+    background: var(--glass-10);
+    box-shadow: inset 0 0 0 1px var(--glass-14);
+    color: var(--glass-85);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Warning block and danger button for the PIN sheet. */
+  .warn-box {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(217,93,57,.16);
+    box-shadow: inset 0 0 0 1.5px rgba(217,93,57,.55);
+    color: var(--white);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .warn-box[hidden] { display: none; }
+  .warn-box b { display: block; margin-bottom: 4px; font-size: 15px; color: #f3a58c; }
+  .btn-primary.is-danger { background: var(--terra-600); }
+  .btn-primary.is-danger:hover { background: var(--terra-700, #9c381b); }
+
+  /* Delete trip, at the very foot of Edit trip (light screen). */
+  .te-danger {
+    width: 100%;
+    margin-top: 28px;
+    padding: 14px;
+    border: 1.5px solid rgba(191,75,40,.35);
+    border-radius: var(--r-pill);
+    background: #fff;
+    color: var(--terra-600);
+    font: 700 15px var(--font-body);
+    cursor: pointer;
+  }
+  .te-danger[hidden] { display: none; }
+  .crew-add[hidden], .btn-primary[hidden] { display: none; }
+  .te-ended {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: var(--r-tile);
+    background: var(--slate-100);
+    color: var(--slate-600);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .te-ended[hidden] { display: none; }
+  .live.is-ended { color: var(--slate-400); }
+  .live.is-ended .live-dot { background: var(--slate-300); }
+  .live.is-ended .live-dot::after { display: none; }
   .tl-pin { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--forest-50); color: var(--forest-500); }
   .tl-pin svg { width: 15px; height: 15px; }
   .tl-row.is-ahead .tl-pin { background: var(--glass-14); color: var(--glass-85); }
@@ -1503,6 +1576,7 @@
       <span id="te-back-label">Trips</span>
     </button>
     <h1 id="te-title">New trip</h1>
+    <div class="te-ended" id="te-ended" hidden>This trip has ended, so nothing in it can be changed.</div>
     <label class="tf"><span class="tf-l">Trip name</span>
       <input class="tf-i" type="text" id="te-name" maxlength="60" placeholder="Munnar"></label>
     <div class="tf"><span class="tf-l">Cover photo <i>optional</i></span>
@@ -1530,6 +1604,7 @@
     </div>
     <div class="te-msg" id="te-msg" role="alert"></div>
     <button class="btn-primary" type="button" id="te-save">Create trip</button>
+    <button class="te-danger" type="button" id="te-delete" hidden>Delete this trip</button>
   </section>
 
   <!-- 2. PIN -->
@@ -1645,6 +1720,7 @@
         </button>
       </div>
       <div class="sheet-body">
+        <div class="warn-box" id="pinask-warn" hidden></div>
         <label class="fld"><span class="fld-l" id="pinask-why">Enter the trip PIN</span>
           <input class="fld-i tf-pin" type="text" id="pinask-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
         <div class="sheet-msg" id="pinask-msg" role="alert"></div>
@@ -1820,6 +1896,9 @@
     return a.d + " " + MONTHS[a.m] + " " + a.y + " – " + b.d + " " + MONTHS[b.m] + " " + b.y;
   }
 
+  // An ended trip stays readable but nothing in it can be changed (End trip, Session F).
+  function isEnded() { return !!(state.trip && state.trip.ended_at); }
+
   function colourOf(name) { return PEOPLE[String(name || "").toLowerCase()] || "#94a3b8"; }
 
   /* ---------- Screen switching ---------- */
@@ -1900,7 +1979,9 @@
             '<p class="trip-name">' + esc(t.name) + '</p>' +
             '<div class="trip-dates">' + esc(formatRange(t.start_date, t.end_date)) + '</div>' +
           '</div>' +
-          '<span class="live"><span class="live-dot" aria-hidden="true"></span>Live</span>' +
+          (t.ended_at
+            ? '<span class="live is-ended"><span class="live-dot" aria-hidden="true"></span>Ended</span>'
+            : '<span class="live"><span class="live-dot" aria-hidden="true"></span>Live</span>') +
           '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>' +
         '</button>';
     }).join("");
@@ -2191,7 +2272,7 @@
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
   var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null,
-    packDebounce: null, membersDebounce: null, tick: null };
+    packDebounce: null, membersDebounce: null, tripDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2355,10 +2436,16 @@
       db.from("stops")
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, maps_link, note")
         .eq("trip_id", tripId)
-        .order("stop_at", { ascending: true })
+        .order("stop_at", { ascending: true }),
+      db.from("trips").select("*").eq("id", tripId)
     ]).then(function (r) {
       if (token !== T.loadToken) return;
       if (r[0].error || r[1].error) { trailError(); return; }
+      if (!r[2].error) {
+        var row = (r[2].data || [])[0];
+        if (!row) { tripGone(); return; }
+        applyTripRow(row);
+      }
       T.members = r[0].data || [];
       T.stops = r[1].data || [];
       var seen = {};
@@ -2468,7 +2555,7 @@
     var day = currentDay();
     var stops = dayStops();
     var n = T.members.length;
-    $("trail-meta").textContent = [day ? dayLabel(day) : "", n ? numWord(n) + " of us" : ""]
+    $("trail-meta").textContent = [isEnded() ? "Ended" : "", day ? dayLabel(day) : "", n ? numWord(n) + " of us" : ""]
       .filter(Boolean).join(" · ");
     // The day tabs already say which day it is; the old "Day 3 of 3" line repeated them.
     $("trail-daynum").textContent = "";
@@ -2594,11 +2681,15 @@
 
   function renderTimeline(stops, activeIdx) {
     var tl = $("tl");
-    var addCard =
-      '<button class="tl-add" type="button" id="tl-add">' +
-        '<span class="tl-add-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
-        'Add stop' +
-      '</button>';
+    var addCard = isEnded()
+      ? '<div class="tl-ended">Trip ended' + (state.trip.ended_at ? ' · ' + esc(dayLabel(String(state.trip.ended_at).slice(0, 10))) : '') + '</div>'
+      : '<div class="tl-actions">' +
+          '<button class="tl-add" type="button" id="tl-add">' +
+            '<span class="tl-add-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
+            'Add stop' +
+          '</button>' +
+          '<button class="tl-end" type="button" id="tl-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>End trip</button>' +
+        '</div>';
     if (!stops.length) {
       tl.innerHTML = '<div class="tl-state">' +
         (T.stops.length ? "Nothing on this day." : "No stops yet.") + '</div>' + addCard;
@@ -2794,6 +2885,8 @@
 
   $("tl").addEventListener("click", function (e) {
     if (e.target.closest(".tl-pin")) return;
+    if (isEnded()) return;   // read-only: cards don't open
+    if (e.target.closest("#tl-end")) { askEndTrip(); return; }
     if (e.target.closest("#tl-add")) { openAddSheet(); return; }
     if (e.target.closest("#tl-nudge")) { if (T.active) openStopSheet(T.active); return; }
     var row = e.target.closest(".tl-row");
@@ -3068,7 +3161,7 @@
     if (distEl) distEl.textContent = line;
     if (bar) bar.style.width = (pct * 100).toFixed(1) + "%";
     var nudge = $("tl-nudge");
-    if (nudge) nudge.innerHTML = (d !== null && d <= CHECKIN_RADIUS_M && !isMine(a))
+    if (nudge) nudge.innerHTML = (d !== null && d <= CHECKIN_RADIUS_M && !isMine(a) && !isEnded())
       ? '<button type="button" id="tl-nudge-btn">You\'re here — mark done?</button>' : "";
   }
 
@@ -3235,6 +3328,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, expensesSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "packing" }, packingSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "members" }, membersSoon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "trips" }, tripsSoon)
       .subscribe(function (status) {
         if (status === "SUBSCRIBED") { stopFallback(); refreshDay(); }
         else startFallback();
@@ -3307,6 +3401,7 @@
     if (live.expDebounce) { clearTimeout(live.expDebounce); live.expDebounce = null; }
     if (live.packDebounce) { clearTimeout(live.packDebounce); live.packDebounce = null; }
     if (live.membersDebounce) { clearTimeout(live.membersDebounce); live.membersDebounce = null; }
+    if (live.tripDebounce) { clearTimeout(live.tripDebounce); live.tripDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
   }
 
@@ -3419,7 +3514,8 @@
       : "No expenses yet";
 
     var plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    var addTop = '<button class="exp-addtop" type="button" data-exp-add>' + plus + 'Add expense</button>';
+    var ended = isEnded();
+    var addTop = ended ? '' : '<button class="exp-addtop" type="button" data-exp-add>' + plus + 'Add expense</button>';
 
     // One row per person: what they paid, and where they stand against an equal share.
     // Balance = paid minus an unrounded equal share, rounded only for display; rounded
@@ -3441,7 +3537,7 @@
 
     var list = '<div class="st-label"><span>Expenses</span></div>' +
       (exps.length ? '<div class="stbl">' + exps.map(function (e) {
-        return '<div class="strow is-tap" data-exp="' + esc(e.id) + '">' +
+        return '<div class="strow' + (ended ? '' : ' is-tap') + '" data-exp="' + esc(e.id) + '">' +
           '<div class="st-main"><div class="st-name">' + esc(e.title) + '</div>' +
           '<div class="st-sub">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
           '<span class="st-col">' + esc(fmtMoney(e.amount)) + '</span></div>';
@@ -3452,7 +3548,7 @@
         '<span class="tl-add-icon">' + plus + '</span>Add expense' +
       '</button>';
 
-    $("spend-body").innerHTML = addTop + crew + list + addBottom;
+    $("spend-body").innerHTML = addTop + crew + list + (ended ? '' : addBottom);
   }
 
   /* -- Expense sheet -- */
@@ -3521,6 +3617,7 @@
   }
 
   $("spend-body").addEventListener("click", function (e) {
+    if (isEnded()) return;
     if (e.target.closest("[data-exp-add]")) { openExpSheet(); return; }
     var card = e.target.closest("[data-exp]");
     if (!card) return;
@@ -3686,6 +3783,7 @@
     var label = (packed ? "Mark not packed: " : "Mark packed: ") + p.item;
     return '<div class="tl-card spend-row is-tap' + (packed ? ' is-packed' : '') + '" data-pack="' + esc(p.id) + '">' +
       '<button class="pack-tick' + (packed ? ' is-on' : '') + '" type="button" data-tick="' + esc(p.id) + '"' +
+        (isEnded() ? ' disabled' : '') +
         ' aria-pressed="' + packed + '" aria-label="' + esc(label) + '">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
       '</button>' +
@@ -3727,7 +3825,7 @@
         'Add item' +
       '</button>';
 
-    $("pack-body").innerHTML = toPack + packed + addCard;
+    $("pack-body").innerHTML = toPack + packed + (isEnded() ? '' : addCard);
   }
 
   // Written first, rendered after: a tick that appeared to land and then sprang
@@ -3799,6 +3897,7 @@
   }
 
   $("pack-body").addEventListener("click", function (e) {
+    if (isEnded()) return;
     if (e.target.closest("#pack-add")) { openPackSheet(); return; }
     var tick = e.target.closest("[data-tick]");
     if (tick) { togglePacked(tick.getAttribute("data-tick"), tick); return; }
@@ -3971,6 +4070,8 @@
     te.coverUrl = null;
     resetTripForm();
     renderCover();
+    setTripFormLocked(false);
+    $("te-delete").hidden = true;
     $("te-title").textContent = "New trip";
     $("te-back-label").textContent = "Trips";
     $("te-save").textContent = "Create trip";
@@ -4002,7 +4103,21 @@
     $("te-end").value = t.end_date ? String(t.end_date).slice(0, 10) : "";
     $("te-pin").value = t.pin != null ? String(t.pin).trim() : "";
     renderCrew();
+    setTripFormLocked(isEnded());
+    $("te-delete").hidden = false;
     show("tripedit");
+  }
+
+  // Ended trips open Edit trip read-only; only Delete stays available.
+  function setTripFormLocked(locked) {
+    $("te-ended").hidden = !locked;
+    ["te-name", "te-start", "te-end", "te-pin", "te-person", "te-person-add", "te-cover-btn"].forEach(function (id) {
+      $(id).disabled = locked;
+    });
+    $("te-crew").querySelectorAll("input, button").forEach(function (el) { el.disabled = locked; });
+    $("te-save").hidden = locked;
+    $("te-person").parentNode.hidden = locked;
+    if (locked) $("te-title").textContent = "Trip ended";
   }
 
   $("new-trip").addEventListener("click", openTripCreate);
@@ -4010,20 +4125,36 @@
   /* -- Trip PIN prompt: reused for every PIN-protected action -- */
   var pinAsk = { onOk: null };
 
-  function askPin(why, onOk) {
+  // opts: a string (the prompt) or {title, why, warn (HTML), ok, danger}.
+  // onOk(pin) may return a promise: the sheet then stays open until it settles,
+  // and a failure shows its message there.
+  function askPin(opts, onOk) {
+    if (typeof opts === "string") opts = { why: opts };
     pinAsk.onOk = onOk;
-    $("pinask-why").textContent = why;
+    $("pinask-title").textContent = opts.title || "Trip PIN";
+    $("pinask-why").textContent = opts.why || "Enter the trip PIN";
+    var warn = $("pinask-warn");
+    warn.hidden = !opts.warn;
+    warn.innerHTML = opts.warn || "";
+    var ok = $("pinask-ok");
+    ok.textContent = opts.ok || "Continue";
+    ok.classList.toggle("is-danger", !!opts.danger);
+    ok.disabled = false;
+    pinAsk.okLabel = ok.textContent;
     $("pinask-input").value = "";
+    $("pinask-input").disabled = false;
     $("pinask-msg").textContent = "";
     $("pinask-sheet").hidden = false;
     setTimeout(function () { $("pinask-input").focus(); }, 50);
   }
   function closePinAsk() {
+    if (pinAsk.busy) return;
     $("pinask-sheet").hidden = true;
     pinAsk.onOk = null;
   }
   // Runs inside the tap or key press, so an action that opens the photo picker still counts as one.
   function submitPinAsk() {
+    if (pinAsk.busy) return;
     var v = $("pinask-input").value.trim();
     if (v.length !== 4) { $("pinask-msg").textContent = "The PIN has 4 digits"; return; }
     if (!state.trip || v !== String(state.trip.pin).trim()) {
@@ -4033,8 +4164,23 @@
       return;
     }
     var fn = pinAsk.onOk;
-    closePinAsk();
-    if (fn) fn();
+    var r = fn ? fn(v) : null;
+    if (!r || typeof r.then !== "function") { closePinAsk(); return; }
+    var ok = $("pinask-ok");
+    pinAsk.busy = true;
+    ok.disabled = true;
+    $("pinask-input").disabled = true;
+    ok.textContent = "Working…";
+    r.then(function () {
+      pinAsk.busy = false;
+      closePinAsk();
+    }, function (err) {
+      pinAsk.busy = false;
+      ok.disabled = false;
+      $("pinask-input").disabled = false;
+      ok.textContent = pinAsk.okLabel;
+      $("pinask-msg").textContent = (err && err.message) || "That didn't work. Check your connection.";
+    });
   }
   $("pinask-ok").addEventListener("click", submitPinAsk);
   $("pinask-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitPinAsk(); } });
@@ -4292,6 +4438,97 @@
       });
     }, function (err) { fail("Couldn't save: ", { error: err }); });
   });
+
+  /* -- End trip and Delete trip: PIN-checked by the database (end_trip / delete_trip) -- */
+  function applyTripRow(row) {
+    if (!state.trip || String(state.trip.id) !== String(row.id)) return;
+    var coverChanged = state.trip.cover_url !== row.cover_url;
+    Object.assign(state.trip, row);
+    state.trips.forEach(function (x) { if (String(x.id) === String(row.id)) Object.assign(x, row); });
+    if (coverChanged && current && current.id === "screen-trail") setTrailCover(row.cover_url);
+  }
+
+  // The trip was deleted (here or on another phone): back to the trip list.
+  function tripGone() {
+    var id = state.trip ? String(state.trip.id) : "";
+    state.trips = state.trips.filter(function (x) { return String(x.id) !== id; });
+    state.trip = null;
+    show("trips");
+    renderTrips();
+  }
+
+  // Re-draws whichever trip screen is showing, e.g. after the trip ends.
+  function rerenderTripScreen() {
+    if (!current) return;
+    if (current.id === "screen-trail" && T.ready && !T.animating) renderDay();
+    else if (current.id === "screen-spend" && spendTripId === String(state.trip.id)) renderSpend();
+    else if (current.id === "screen-pack" && packTripId === String(state.trip.id)) renderPacking();
+  }
+
+  function rpcError(res, fallback) {
+    var m = res && res.error && res.error.message ? res.error.message : fallback;
+    return new Error(m);
+  }
+
+  function askEndTrip() {
+    askPin({
+      title: "End this trip?",
+      warn: "<b>This locks the trip for everyone.</b>" +
+        "Everything stays visible, but no one can add, change, tick or delete anything again. " +
+        "This can't be undone in the app.",
+      why: "Trip PIN",
+      ok: "End trip",
+      danger: true
+    }, function (pin) {
+      var trip = state.trip;
+      return Promise.resolve(db.rpc("end_trip", { p_trip: trip.id, p_pin: pin })).then(function (res) {
+        if (res.error) throw rpcError(res, "Couldn't end the trip.");
+        applyTripRow(Object.assign({}, trip, { ended_at: res.data || new Date().toISOString() }));
+        rerenderTripScreen();
+      });
+    });
+  }
+
+  $("te-delete").addEventListener("click", function () {
+    var trip = state.trip;
+    if (!trip) return;
+    askPin({
+      title: "Delete " + trip.name + "?",
+      warn: "<b>This deletes the whole trip for everyone.</b>" +
+        "Every stop, check-in, expense, packing item and person in it goes, and it can't be brought back.",
+      why: "Trip PIN",
+      ok: "Delete trip",
+      danger: true
+    }, function (pin) {
+      var cover = photoPath(trip.cover_url);
+      return Promise.resolve(db.rpc("delete_trip", { p_trip: trip.id, p_pin: pin })).then(function (res) {
+        if (res.error) throw rpcError(res, "Couldn't delete the trip.");
+        // The database can't remove stored files itself; do it here, best effort.
+        if (cover) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([cover])).catch(function () {});
+        tripGone();
+      });
+    });
+  });
+
+  // Another phone ended, edited or deleted the trip: pick it up straight away.
+  function tripsSoon(payload) {
+    if (live.tripDebounce) clearTimeout(live.tripDebounce);
+    live.tripDebounce = setTimeout(function () {
+      live.tripDebounce = null;
+      if (!state.trip) return;
+      var id = state.trip.id;
+      Promise.resolve(db.from("trips").select("*").eq("id", id)).then(function (r) {
+        if (r.error || !state.trip || String(state.trip.id) !== String(id)) return;
+        var row = (r.data || [])[0];
+        if (!row) { tripGone(); return; }
+        var wasEnded = isEnded();
+        applyTripRow(row);
+        if (isEnded() && !wasEnded) closeAllSheets();
+        var anySheet = Array.prototype.some.call(document.querySelectorAll(".sheet"), function (sh) { return !sh.hidden; });
+        if (!anySheet) rerenderTripScreen();
+      }, function () {});
+    }, LIVE_DEBOUNCE_MS);
+  }
 
   /* ---------- Back buttons ---------- */
   document.querySelectorAll("[data-back]").forEach(function (btn) {
