@@ -1082,6 +1082,62 @@
   .spend-amt.is-zero { color: var(--slate-400); }
   .spend-none { padding: 2px 2px 4px; font-size: 13.5px; font-weight: 600; color: var(--glass-70); }
 
+  /* ---------- Spend: compact tables (Session F redesign) ---------- */
+  #screen-spend .spend-head { padding: max(16px, env(safe-area-inset-top)) 16px 10px; }
+  #screen-spend .trail-eyebrow { margin: 0 0 2px; }
+  #screen-spend .spend-total { font-size: 34px; line-height: 1.1; }
+  .exp-addtop {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; margin: 2px 0 4px; padding: 11px 16px;
+    border: 0; border-radius: var(--r-pill);
+    background: var(--white); color: var(--forest-800);
+    font: 700 14px var(--font-body); cursor: pointer;
+  }
+  .exp-addtop svg { width: 16px; height: 16px; }
+  .st-label {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 16px 4px 6px;
+    font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--glass-70);
+  }
+  .stbl { border-radius: var(--r-tile); background: var(--white); overflow: hidden; }
+  .stbl-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px 6px;
+    border-bottom: 1px solid var(--slate-100);
+    font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--slate-400);
+  }
+  .strow { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 7px 12px; }
+  .strow + .strow { border-top: 1px solid var(--slate-100); }
+  .strow.is-tap { cursor: pointer; }
+  .strow.is-tap:active { background: var(--forest-50); }
+  .strow .av { width: 24px; height: 24px; margin: 0; font-size: 10px; box-shadow: none; }
+  .st-main { flex: 1; min-width: 0; }
+  .st-name {
+    flex: 1; min-width: 0;
+    font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--forest-800);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .st-sub {
+    margin-top: 1px; font-size: 11.5px; font-weight: 500; color: var(--slate-500);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .st-col {
+    flex: none; width: 78px; text-align: right;
+    font-size: 13.5px; font-weight: 700; color: var(--slate-600);
+    font-variant-numeric: tabular-nums;
+  }
+  .stbl-head .st-col { font-size: 10px; color: var(--slate-400); }
+  .st-col.is-pos { color: var(--forest-500); }
+  .st-col.is-neg { color: var(--terra-600); }
+  .st-col.is-zero { color: var(--slate-400); }
+
+  /* Launch screens lost their explanatory lines; keep the spacing they gave. */
+  #screen-trips h1, #screen-who h1 { margin-bottom: 20px; }
+  #screen-pin h1 { margin-bottom: 14px; }
+  .trail-daynum:empty { display: none; }
+
   /* ---------- Pack (dark screen; reuses every Spend layout class above) ---------- */
   .pack-count { font-family: var(--font-head); font-size: 40px; font-weight: 700;
     color: var(--white); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -1375,7 +1431,6 @@
   <!-- 1. Trip picker -->
   <section class="screen" id="screen-trips" aria-labelledby="trips-title">
     <h1 id="trips-title">Pick your trip</h1>
-    <p class="lede">Choose the trip your crew is on.</p>
     <div class="trip-list" id="trip-list" aria-live="polite"></div>
     <button class="new-trip" type="button" id="new-trip">
       <span class="new-trip-icon" aria-hidden="true">
@@ -1421,7 +1476,6 @@
     </button>
     <span class="pin-trip"><span class="live-dot" aria-hidden="true"></span><span id="pin-trip-name"></span></span>
     <h1 id="pin-title">Enter trip PIN</h1>
-    <p class="lede">Your organiser shared a 4-digit PIN.</p>
     <div class="pin-row" id="pin-row" role="group" aria-label="4-digit PIN">
       <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
       <input class="pin-box" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="Digit 2">
@@ -1438,7 +1492,6 @@
       Trips
     </button>
     <h1 id="who-title">Who are you?</h1>
-    <p class="lede">Tap your name so the crew knows it's you.</p>
     <div class="people" id="people" aria-live="polite"></div>
   </section>
 
@@ -1449,7 +1502,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
       </div>
       <h1 id="done-title">You're in</h1>
-      <p class="lede" style="margin:0">Welcome aboard. The trail is next.</p>
       <div class="done-card">
         <div class="done-row">
           <span class="done-label">Trip</span>
@@ -1487,9 +1539,9 @@
         <div class="trail-meta" id="trail-meta"></div>
         <div class="trail-daynum" id="trail-daynum"></div>
         <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Trip days" hidden></div>
-        <div class="widget" role="group" aria-label="Live Trip Widget">
+        <div class="widget" role="group" aria-label="Trip progress">
           <div class="widget-top">
-            <span class="widget-title">Live Trip Widget</span>
+            <span class="widget-title">Progress</span>
             <span class="av-stack" id="widget-avatars"></span>
           </div>
           <div class="widget-track" aria-hidden="true"><div class="widget-fill" id="widget-fill"></div></div>
@@ -1513,8 +1565,7 @@
 
   <section class="screen" id="screen-spend" aria-labelledby="spend-title">
     <div class="spend-head">
-      <div class="trail-eyebrow">Spend</div>
-      <h1 class="trail-title" id="spend-title"></h1>
+      <h1 class="trail-eyebrow" id="spend-title">Spend</h1>
       <div class="spend-total" id="spend-total">₹0</div>
       <div class="spend-sub" id="spend-sub"></div>
     </div>
@@ -1622,6 +1673,10 @@
   </div>
 
   <nav class="pill-nav" id="pill-nav" aria-label="Trip sections" hidden>
+    <button class="pn-item" type="button" data-nav="home" aria-label="Home: all trips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg>
+      Home
+    </button>
     <button class="pn-item is-active" type="button" data-nav="trail" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
       Trail
@@ -1741,6 +1796,7 @@
     var b = e.target.closest(".pn-item");
     if (!b || b.classList.contains("is-inert")) return;
     var name = b.getAttribute("data-nav");
+    if (name === "home") { show("trips"); renderTrips(); return; }
     if (name && $("screen-" + name)) show(name);
   });
 
@@ -1985,6 +2041,8 @@
   var NUM_WORDS = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
   var CHECKIN_RADIUS_M = 200;
   var WALK_M_PER_H = 5000;
+  var DRIVE_M_PER_H = 30000;   // hill-road average; only a rough guide
+  var WALK_MAX_M = 2000;       // beyond this, a walk estimate is meaningless
   var FALLBACK_MS = 60000;
   var LIVE_DEBOUNCE_MS = 400;
   var SEQ_TOTAL_MS = 2200;
@@ -2144,7 +2202,12 @@
   }
 
   function fmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km"; }
-  function walkText(m) { return "~" + Math.round(m / WALK_M_PER_H * 60) + " min walk"; }
+  // Short hops read as a walk; anything further as a drive ("~3 h 35 min drive").
+  function walkText(m) {
+    if (m <= WALK_MAX_M) return "~" + Math.max(1, Math.round(m / WALK_M_PER_H * 60)) + " min walk";
+    var mins = Math.max(1, Math.round(m / DRIVE_M_PER_H * 60));
+    return "~" + (mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min") + " drive";
+  }
 
   function currentDay() { return T.days[T.dayIdx] || ""; }
   function dayStops() {
@@ -2313,9 +2376,8 @@
     var n = T.members.length;
     $("trail-meta").textContent = [day ? dayLabel(day) : "", n ? numWord(n) + " of us" : ""]
       .filter(Boolean).join(" · ");
-    $("trail-daynum").textContent = T.days.length
-      ? "Day " + (T.dayIdx + 1) + " of " + T.days.length
-      : "No days planned yet";
+    // The day tabs already say which day it is; the old "Day 3 of 3" line repeated them.
+    $("trail-daynum").textContent = "";
 
     renderWidget();
 
@@ -2372,7 +2434,7 @@
 
     if (pts.length < 2) {
       $("route-svg").innerHTML = open + decor + '</svg>';
-      $("route-note").textContent = "Route needs at least two located stops";
+      $("route-note").textContent = "Pin two stops to see the route";
       return;
     }
     $("route-note").textContent = "";
@@ -2443,7 +2505,7 @@
       '</button>';
     if (!stops.length) {
       tl.innerHTML = '<div class="tl-state">' +
-        (T.stops.length ? "No stops on this day." : "No stops planned for this trip yet.") + '</div>' + addCard;
+        (T.stops.length ? "Nothing on this day." : "No stops yet.") + '</div>' + addCard;
       return;
     }
     tl.innerHTML = '<ol class="tl-list">' + stops.map(function (s, i) {
@@ -2667,7 +2729,7 @@
     if (!date || !time) { msg.textContent = "Pick a date and time"; return; }
     var loc = parseCoords($("add-coords").value);
     if (loc === "bad") {
-      msg.textContent = "I couldn't find coordinates in that. Paste them as 10.0889, 77.0595 — short Maps links don't contain them.";
+      msg.textContent = "No coordinates in that. Short Maps links don't include them.";
       return;
     }
     var note = $("add-note").value.trim();
@@ -3127,8 +3189,12 @@
   var spendToken = 0;
   var spendTripId = null;
 
+  // Whole rupees show without decimals (₹1,001); anything with paise shows both digits (₹200.20).
   function fmtMoney(n) {
-    return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    var v = Number(n || 0);
+    var whole = Math.abs(v - Math.round(v)) < 0.005;
+    return "₹" + (whole ? Math.round(v) : v).toLocaleString("en-IN",
+      whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function memberById(id) {
@@ -3154,7 +3220,7 @@
   }
 
   function openSpend() {
-    $("spend-title").textContent = state.trip.name;
+    $("spend-title").textContent = "Spend · " + state.trip.name;
     if (spendTripId !== String(state.trip.id)) {
       T.expenses = [];
       $("spend-body").innerHTML = '<div class="tl-state">Loading spend…</div>';
@@ -3214,52 +3280,44 @@
 
     $("spend-total").textContent = fmtMoney(total);
     $("spend-sub").textContent = exps.length
-      ? exps.length + (exps.length === 1 ? " expense" : " expenses") + (n ? " · " + fmtMoney(total / n) + " each" : "")
+      ? (n ? fmtMoney(total / n) + " each · " : "") + exps.length + (exps.length === 1 ? " expense" : " expenses")
       : "No expenses yet";
 
-    var people = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Per person</span></div>' +
-      '<div class="spend-rows">' + T.members.map(function (m) {
-        return '<div class="tl-card spend-row">' + avatarHtml(m, "") +
-          '<div class="spend-main"><div class="spend-name">' + esc(m.name) + '</div></div>' +
-          '<span class="spend-amt">' + esc(fmtMoney(paidBy[String(m.id)] || 0)) + '</span></div>';
-      }).join("") + '</div></div>';
+    var plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    var addTop = '<button class="exp-addtop" type="button" data-exp-add>' + plus + 'Add expense</button>';
 
-    var settle = "";
-    if (n) {
-      // Net position per member: paid minus an unrounded equal share, rounded only for display.
-      // Rounded nets may not sum to zero on awkward totals; that is intended, nothing is adjusted.
-      var share = total / n;
-      var nets = T.members.map(function (m) {
-        return { m: m, v: Math.round((paidBy[String(m.id)] || 0) - share) };
-      });
-      var allSquare = nets.every(function (x) { return x.v === 0; });
-      settle = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Settle up</span></div>' +
-        '<div class="spend-rows">' + (!allSquare ? nets.map(function (x) {
-          var txt = x.v > 0 ? "+" + fmtMoney(x.v) : x.v < 0 ? "−" + fmtMoney(Math.abs(x.v)) : fmtMoney(0);
-          var cls = x.v > 0 ? " is-pos" : x.v < 0 ? " is-neg" : " is-zero";
-          return '<div class="tl-card spend-row">' + avatarHtml(x.m, "") +
-            '<div class="spend-main"><div class="spend-name">' + esc(x.m.name) + '</div></div>' +
-            '<span class="spend-amt' + cls + '">' + esc(txt) + '</span></div>';
-        }).join("") : '<div class="tl-card spend-row"><div class="spend-main"><div class="spend-name">All square</div></div></div>') +
-        '</div><div class="widget-cap">Equal split across ' + n + (n === 1 ? ' person' : ' people') + '. Settle on UPI.</div></div>';
-    }
+    // One row per person: what they paid, and where they stand against an equal share.
+    // Balance = paid minus an unrounded equal share, rounded only for display; rounded
+    // balances may not sum to zero on awkward totals, and nothing is adjusted (Session E).
+    var share = n ? total / n : 0;
+    var crew = '<div class="st-label"><span>Crew</span></div>' +
+      '<div class="stbl"><div class="stbl-head"><span class="st-main"></span>' +
+        '<span class="st-col">Paid</span><span class="st-col">Balance</span></div>' +
+      T.members.map(function (m) {
+        var paid = paidBy[String(m.id)] || 0;
+        var v = Math.round(paid - share);
+        var txt = v > 0 ? "+" + fmtMoney(v) : v < 0 ? "−" + fmtMoney(-v) : fmtMoney(0);
+        var cls = v > 0 ? " is-pos" : v < 0 ? " is-neg" : " is-zero";
+        return '<div class="strow">' + avatarHtml(m, "") +
+          '<span class="st-name">' + esc(m.name) + '</span>' +
+          '<span class="st-col">' + esc(fmtMoney(paid)) + '</span>' +
+          '<span class="st-col' + cls + '">' + esc(txt) + '</span></div>';
+      }).join("") + '</div>';
 
-    var list = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Expenses</span></div>' +
-      (exps.length ? '<div class="spend-rows">' + exps.map(function (e) {
-        return '<div class="tl-card spend-row is-tap" data-exp="' + esc(e.id) + '">' +
-          '<div class="spend-main"><div class="spend-name">' + esc(e.title) + '</div>' +
-          '<div class="spend-meta">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
-          '<span class="spend-amt">' + esc(fmtMoney(e.amount)) + '</span></div>';
-      }).join("") + '</div>' : '<div class="spend-none">Nothing spent yet.</div>') +
-      '</div>';
+    var list = '<div class="st-label"><span>Expenses</span></div>' +
+      (exps.length ? '<div class="stbl">' + exps.map(function (e) {
+        return '<div class="strow is-tap" data-exp="' + esc(e.id) + '">' +
+          '<div class="st-main"><div class="st-name">' + esc(e.title) + '</div>' +
+          '<div class="st-sub">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
+          '<span class="st-col">' + esc(fmtMoney(e.amount)) + '</span></div>';
+      }).join("") + '</div>' : '<div class="spend-none">Nothing spent yet.</div>');
 
-    var addCard =
-      '<button class="tl-add" type="button" id="exp-add">' +
-        '<span class="tl-add-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
-        'Add expense' +
+    var addBottom =
+      '<button class="tl-add" type="button" data-exp-add>' +
+        '<span class="tl-add-icon">' + plus + '</span>Add expense' +
       '</button>';
 
-    $("spend-body").innerHTML = people + settle + list + addCard;
+    $("spend-body").innerHTML = addTop + crew + list + addBottom;
   }
 
   /* -- Expense sheet -- */
@@ -3328,7 +3386,7 @@
   }
 
   $("spend-body").addEventListener("click", function (e) {
-    if (e.target.closest("#exp-add")) { openExpSheet(); return; }
+    if (e.target.closest("[data-exp-add]")) { openExpSheet(); return; }
     var card = e.target.closest("[data-exp]");
     if (!card) return;
     var id = card.getAttribute("data-exp");
