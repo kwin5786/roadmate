@@ -479,58 +479,121 @@
 
   #screen-trail { height: 100vh; height: 100dvh; min-height: 0; }
 
+  /* Compact trail header (Session F): photo behind the name, day tabs and progress. */
   .trail-head {
     position: relative;
     flex: none;
-    min-height: 318px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    padding: max(20px, env(safe-area-inset-top)) 16px 16px;
+    padding: max(6px, env(safe-area-inset-top)) 12px 12px;
     overflow: hidden;
+    background-color: var(--forest-600);
+    background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
-  .trail-switch {
-    position: absolute;
-    top: max(16px, calc(env(safe-area-inset-top) + 6px));
-    right: 16px;
+
+  /* Top-left icon row: Home, Edit trip, Switch person. Rare actions, kept away from the
+     thumb. Each icon looks small but keeps a 44px tap area. */
+  .tbar {
+    position: relative;
     z-index: 2;
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px 7px 10px;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    margin: 0 -6px 2px;
+    text-align: left;
+  }
+  .ticons { display: flex; flex: none; }
+  .ti {
+    width: 44px;
+    height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .ti span {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
     background: var(--forest-800-88);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: inset 0 0 0 1px var(--glass-20);
-    color: var(--white);
-    font: 700 12px var(--font-body);
-    cursor: pointer;
   }
-  .trail-switch svg { width: 15px; height: 15px; }
-  .trail-edit {
-    position: absolute;
-    top: max(16px, calc(env(safe-area-inset-top) + 6px));
-    left: 16px;
-    z-index: 2;
-    display: inline-flex;
+  .ti svg { width: 17px; height: 17px; }
+  .tbar-label {
+    min-width: 0;
+    margin: 0;
+    padding-right: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--glass-85);
+  }
+
+  /* Compact progress row: crew, bar, count. */
+  .prog {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px 7px 10px;
-    border: 0;
+    gap: 10px;
+    padding: 7px 12px 7px 8px;
     border-radius: var(--r-pill);
-    background: var(--forest-800-88);
+    background: var(--glass-14);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     box-shadow: inset 0 0 0 1px var(--glass-20);
-    color: var(--white);
-    font: 700 12px var(--font-body);
-    cursor: pointer;
   }
-  .trail-edit svg { width: 15px; height: 15px; }
+  .prog .av { width: 22px; height: 22px; margin-left: -6px; font-size: 10px; }
+  .prog .av-stack .av:first-child { margin-left: 0; }
+  .prog-track { flex: 1; min-width: 40px; height: 6px; border-radius: var(--r-pill); background: var(--glass-22); overflow: hidden; }
+  .prog-cap { flex: none; font-size: 12px; font-weight: 700; color: var(--white); font-variant-numeric: tabular-nums; }
+  .trip-thumb {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 14px;
+    background: var(--forest-100) center / cover no-repeat;
+    display: grid;
+    place-items: center;
+    color: var(--forest-500);
+  }
+  .trip-thumb svg { width: 22px; height: 22px; }
 
   /* ---------- Trip create / edit (light screen, like the launch screens) ---------- */
+  .cover-box { display: flex; align-items: center; gap: 12px; }
+  .cover-prev {
+    width: 104px;
+    height: 64px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--forest-100) center / cover no-repeat;
+    box-shadow: var(--shadow-card);
+  }
+  .cover-btn {
+    padding: 11px 16px;
+    border: 1.5px solid var(--forest-200);
+    border-radius: var(--r-pill);
+    background: #fff;
+    color: var(--forest-600);
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+  .cover-btn:disabled { opacity: .6; cursor: default; }
+  .cover-msg { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--slate-500); }
+  .cover-msg:empty { display: none; }
+  .cover-msg.is-error { color: var(--terra-600); }
   .tf { display: block; margin-bottom: 16px; }
   .tf-l { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .07em;
     text-transform: uppercase; color: var(--slate-500); }
@@ -604,25 +667,17 @@
   .te-msg:empty { display: none; }
   .trail-photo {
     position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 232px;
-    background-color: var(--forest-500);
+    inset: 0;
     background-size: cover;
     background-position: center;
-    display: flex;
-    justify-content: center;
-    padding-top: 14px;
+    opacity: 0;
   }
-  .trail-photo span {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .04em;
-    color: var(--glass-55);
-  }
+  .trail-photo.is-loaded { opacity: 1; }
+  /* Darkens the photo top and bottom so white text and the icon row read on any picture. */
   .trail-fade {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 0%, transparent 22%, var(--forest-800) 100%);
+    background: linear-gradient(180deg, rgba(8,28,18,.55) 0%, rgba(8,28,18,.12) 32%, rgba(8,28,18,.35) 62%, var(--forest-800) 100%);
   }
   .trail-head-inner { position: relative; text-align: center; }
   .trail-eyebrow {
@@ -634,9 +689,9 @@
     color: var(--glass-85);
   }
   #screen-trail .trail-title {
-    margin: 0 0 6px;
+    margin: 0 0 3px;
     font-family: var(--font-head);
-    font-size: 23px;
+    font-size: 22px;
     line-height: 1.15;
     letter-spacing: -0.01em;
     color: var(--white);
@@ -661,7 +716,7 @@
     gap: 2px;
     width: fit-content;
     max-width: 100%;
-    margin: 12px auto;
+    margin: 10px auto;
     padding: 4px;
     border-radius: var(--r-pill);
     background: var(--glass-16);
@@ -748,9 +803,9 @@
 
   .route-card {
     flex: none;
-    margin: 4px 16px 0;
-    padding: 14px 14px 12px;
-    border-radius: 18px;
+    margin: 10px 12px 0;
+    padding: 10px 12px 9px;
+    border-radius: 16px;
     background: var(--white);
     box-shadow: var(--shadow-route);
     color: var(--slate-700);
@@ -760,15 +815,10 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 8px;
-  }
-  .route-label {
-    font-family: var(--font-head);
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--forest-800);
+    margin-bottom: 6px;
   }
   .route-next-name {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -781,18 +831,15 @@
   .route-note { margin-top: 6px; font-size: 12px; color: var(--slate-500); }
   .route-note:empty { display: none; }
   .route-line {
-    margin-top: 8px;
+    flex: none;
+    max-width: 58%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12.5px;
+    font-size: 12px;
+    font-weight: 600;
     color: var(--slate-500);
-  }
-  .route-line b {
-    margin-right: 6px;
-    font-size: 11px;
-    letter-spacing: .06em;
-    color: var(--forest-800);
+    font-variant-numeric: tabular-nums;
   }
   .rt-bg { fill: var(--forest-50); }
   .rt-contour { fill: none; stroke: var(--forest-200); stroke-width: 1; }
@@ -1053,16 +1100,7 @@
 
   /* ---------- Spend (dark screen) ---------- */
   #screen-spend, #screen-pack { height: 100vh; height: 100dvh; min-height: 0; }
-  .spend-head { flex: none; padding: max(20px, env(safe-area-inset-top)) 16px 14px; text-align: center; }
-  #screen-spend .trail-title,
-  #screen-pack .trail-title {
-    margin: 0 0 6px;
-    font-family: var(--font-head);
-    font-size: 23px;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    color: var(--white);
-  }
+  .spend-head { flex: none; padding: max(6px, env(safe-area-inset-top)) 12px 10px; text-align: center; }
   .spend-total { font-family: var(--font-head); font-size: 40px; font-weight: 700;
     color: var(--white); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .spend-sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--glass-70); }
@@ -1083,8 +1121,6 @@
   .spend-none { padding: 2px 2px 4px; font-size: 13.5px; font-weight: 600; color: var(--glass-70); }
 
   /* ---------- Spend: compact tables (Session F redesign) ---------- */
-  #screen-spend .spend-head { padding: max(16px, env(safe-area-inset-top)) 16px 10px; }
-  #screen-spend .trail-eyebrow { margin: 0 0 2px; }
   #screen-spend .spend-total { font-size: 34px; line-height: 1.1; }
   .exp-addtop {
     display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -1139,7 +1175,7 @@
   .trail-daynum:empty { display: none; }
 
   /* ---------- Pack (dark screen; reuses every Spend layout class above) ---------- */
-  .pack-count { font-family: var(--font-head); font-size: 40px; font-weight: 700;
+  .pack-count { font-family: var(--font-head); font-size: 34px; line-height: 1.1; font-weight: 700;
     color: var(--white); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   #pack-sub.is-error { color: var(--amberland-200); }
   .pack-track {
@@ -1301,8 +1337,9 @@
     /* Trail: day tabs slide, bars fill, route draws, avatars pop */
     .day-thumb { transition: transform .45s var(--ease-spring), width .45s var(--ease-spring); }
     .day-thumb.no-anim { transition: none; }
-    .trail-switch, .trail-edit { transition: transform .35s var(--ease-spring); }
-    .trail-switch:active, .trail-edit:active { transform: scale(.94); }
+    .ti span { transition: transform .35s var(--ease-spring); }
+    .ti:active span { transform: scale(.9); }
+    .trail-photo { transition: opacity .5s ease; }
     .new-trip { transition: transform .35s var(--ease-spring), border-color .2s ease, background-color .2s ease; }
     .new-trip:active { transform: scale(.98); }
     .widget-fill { transition: width .8s var(--ease-spring); }
@@ -1449,6 +1486,14 @@
     <h1 id="te-title">New trip</h1>
     <label class="tf"><span class="tf-l">Trip name</span>
       <input class="tf-i" type="text" id="te-name" maxlength="60" placeholder="Munnar"></label>
+    <div class="tf"><span class="tf-l">Cover photo <i>optional</i></span>
+      <div class="cover-box">
+        <div class="cover-prev" id="te-cover-prev" aria-hidden="true"></div>
+        <button class="cover-btn" type="button" id="te-cover-btn">Add photo</button>
+      </div>
+      <div class="cover-msg" id="te-cover-msg" role="status"></div>
+      <input type="file" id="te-cover-file" accept="image/*" hidden>
+    </div>
     <div class="tf-row">
       <label class="tf"><span class="tf-l">Starts <i id="te-start-opt">optional</i></span>
         <input class="tf-i" type="date" id="te-start"></label>
@@ -1523,41 +1568,29 @@
   <!-- 4. Trail -->
   <section class="screen" id="screen-trail" aria-labelledby="trail-title">
     <div class="trail-head">
-      <button class="trail-edit" type="button" id="trail-edit">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
-        Edit
-      </button>
-      <button class="trail-switch" type="button" id="trail-switch">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12l-3-3"/><path d="M20 16H8l3 3"/></svg>
-        Switch
-      </button>
-      <div class="trail-photo" id="trail-photo" aria-hidden="true"><span>Trip photo</span></div>
+      <div class="trail-photo" id="trail-photo" aria-hidden="true"></div>
       <div class="trail-fade" aria-hidden="true"></div>
+      <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div></div>
       <div class="trail-head-inner">
-        <div class="trail-eyebrow">Trail</div>
         <h1 class="trail-title" id="trail-title"></h1>
         <div class="trail-meta" id="trail-meta"></div>
         <div class="trail-daynum" id="trail-daynum"></div>
         <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Trip days" hidden></div>
-        <div class="widget" role="group" aria-label="Trip progress">
-          <div class="widget-top">
-            <span class="widget-title">Progress</span>
-            <span class="av-stack" id="widget-avatars"></span>
-          </div>
-          <div class="widget-track" aria-hidden="true"><div class="widget-fill" id="widget-fill"></div></div>
-          <div class="widget-cap" id="widget-cap"></div>
+        <div class="prog" role="group" aria-label="Trip progress">
+          <span class="av-stack" id="widget-avatars"></span>
+          <div class="prog-track" aria-hidden="true"><div class="widget-fill" id="widget-fill"></div></div>
+          <span class="prog-cap" id="widget-cap"></span>
         </div>
       </div>
     </div>
 
     <div class="route-card">
       <div class="route-top">
-        <span class="route-label">Route</span>
         <span class="route-next-name" id="route-next-name"></span>
+        <span class="route-line" id="route-next"></span>
       </div>
       <div id="route-svg"></div>
       <div class="route-note" id="route-note"></div>
-      <div class="route-line" id="route-next"></div>
     </div>
 
     <div class="tl" id="tl"></div>
@@ -1565,7 +1598,7 @@
 
   <section class="screen" id="screen-spend" aria-labelledby="spend-title">
     <div class="spend-head">
-      <h1 class="trail-eyebrow" id="spend-title">Spend</h1>
+      <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div><h1 class="tbar-label" id="spend-title">Spend</h1></div>
       <div class="spend-total" id="spend-total">₹0</div>
       <div class="spend-sub" id="spend-sub"></div>
     </div>
@@ -1574,14 +1607,34 @@
 
   <section class="screen" id="screen-pack" aria-labelledby="pack-title">
     <div class="spend-head">
-      <div class="trail-eyebrow">Pack</div>
-      <h1 class="trail-title" id="pack-title"></h1>
+      <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div><h1 class="tbar-label" id="pack-title">Pack</h1></div>
       <div class="pack-count" id="pack-count">0 / 0</div>
       <div class="spend-sub" id="pack-sub"></div>
       <div class="pack-track" aria-hidden="true"><div class="pack-fill" id="pack-fill"></div></div>
     </div>
     <div class="spend-body" id="pack-body"></div>
   </section>
+
+  <!-- Asks for the trip PIN before a protected action (cover photo now; end and delete trip later). -->
+  <div class="sheet" id="pinask-sheet" hidden>
+    <div class="sheet-scrim" id="pinask-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pinask-title">
+      <div class="sheet-head">
+        <span class="sheet-title" id="pinask-title">Trip PIN</span>
+        <button class="sheet-x" type="button" id="pinask-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <label class="fld"><span class="fld-l" id="pinask-why">Enter the trip PIN</span>
+          <input class="fld-i tf-pin" type="text" id="pinask-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
+        <div class="sheet-msg" id="pinask-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="pinask-ok" style="margin-top:0">Continue</button>
+      </div>
+    </div>
+  </div>
 
   <div class="sheet" id="add-sheet" hidden>
     <div class="sheet-scrim" id="add-scrim"></div>
@@ -1673,10 +1726,6 @@
   </div>
 
   <nav class="pill-nav" id="pill-nav" aria-label="Trip sections" hidden>
-    <button class="pn-item" type="button" data-nav="home" aria-label="Home: all trips">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg>
-      Home
-    </button>
     <button class="pn-item is-active" type="button" data-nav="trail" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
       Trail
@@ -1796,7 +1845,6 @@
     var b = e.target.closest(".pn-item");
     if (!b || b.classList.contains("is-inert")) return;
     var name = b.getAttribute("data-nav");
-    if (name === "home") { show("trips"); renderTrips(); return; }
     if (name && $("screen-" + name)) show(name);
   });
 
@@ -1823,6 +1871,9 @@
     list.innerHTML = state.trips.map(function (t, i) {
       return '' +
         '<button class="trip-card" type="button" data-index="' + i + '">' +
+          '<span class="trip-thumb"' + (t.cover_url ? ' data-cover="' + esc(t.cover_url) + '">' :
+            '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L9.5 8l4 7 2.5-4L21 20z"/></svg>') +
+          '</span>' +
           '<div class="trip-body">' +
             '<p class="trip-name">' + esc(t.name) + '</p>' +
             '<div class="trip-dates">' + esc(formatRange(t.start_date, t.end_date)) + '</div>' +
@@ -1831,12 +1882,17 @@
           '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>' +
         '</button>';
     }).join("");
+    list.querySelectorAll("[data-cover]").forEach(function (el) {
+      el.style.backgroundImage = cssUrl(el.getAttribute("data-cover"));
+    });
   }
+
+  function cssUrl(u) { return 'url("' + String(u || "").replace(/["\\\n]/g, encodeURIComponent) + '")'; }
 
   function loadTrips() {
     renderTripSkeleton();
     db.from("trips")
-      .select("id, name, start_date, end_date, pin")
+      .select("*")
       .order("start_date", { ascending: true })
       .then(function (res) {
         if (res.error) { renderTripError("Couldn't load trips. Check your connection."); return; }
@@ -2239,9 +2295,25 @@
     $("route-svg").innerHTML = "";
     $("route-note").textContent = "";
     $("route-next").textContent = "";
+    setTrailCover(state.trip.cover_url);
     $("tl").innerHTML = '<div class="tl-state">Loading the trail…</div>';
     show("trail");
     loadTrail();
+  }
+
+  // The cover fades in once loaded; until then the plain green header shows.
+  function setTrailCover(url) {
+    var el = $("trail-photo");
+    el.classList.remove("is-loaded");
+    el.style.backgroundImage = "";
+    if (!url) return;
+    var img = new Image();
+    img.onload = function () {
+      if (!state.trip || state.trip.cover_url !== url) return;
+      el.style.backgroundImage = cssUrl(url);
+      el.classList.add("is-loaded");
+    };
+    img.src = url;
   }
 
   function trailError() {
@@ -2417,19 +2489,21 @@
 
   function renderRoute(stops) {
     var a = T.active;
-    $("route-next-name").textContent = a ? a.title : (stops.length ? "Day complete" : "");
+    $("route-next-name").textContent = a ? a.title : (stops.length ? "Day complete" : "Nothing planned");
 
     // Scenery only: background, contours and hill are decoration, not elevation data.
-    var decor =
+    // Drawn at the old 92px height and squashed to 64px: it's scenery, so the stretch doesn't matter.
+    var decor = '<g transform="scale(1 0.6957)">' +
       '<rect class="rt-bg" x="0" y="0" width="330" height="92" rx="12"/>' +
       '<path class="rt-contour" d="M0 20 C60 10 110 28 170 18 S280 6 330 16"/>' +
       '<path class="rt-contour" d="M0 38 C50 28 120 48 190 36 S290 24 330 34"/>' +
       '<path class="rt-contour" d="M0 56 C70 46 130 64 200 52 S300 44 330 50"/>' +
       '<path class="rt-contour" d="M0 70 C40 64 100 76 170 68 S280 60 330 66"/>' +
-      '<path class="rt-hill" d="M0 92 L0 82 C30 76 60 80 95 84 C130 88 160 74 205 76 C245 78 270 86 300 82 C315 80 325 78 330 79 L330 92 Z"/>';
+      '<path class="rt-hill" d="M0 92 L0 82 C30 76 60 80 95 84 C130 88 160 74 205 76 C245 78 270 86 300 82 C315 80 325 78 330 79 L330 92 Z"/>' +
+      '</g>';
 
     var pts = stops.filter(hasCoords);
-    var open = '<svg class="route-svg" viewBox="0 0 330 92" width="330" height="92" role="img" aria-label="Route for Day ' +
+    var open = '<svg class="route-svg" viewBox="0 0 330 64" width="330" height="64" role="img" aria-label="Route for Day ' +
       (T.dayIdx + 1) + ', ' + pts.length + ' located stops">';
 
     if (pts.length < 2) {
@@ -2454,8 +2528,8 @@
     var lo = Math.min.apply(null, lats), hi = Math.max.apply(null, lats);
     var ys = (hi - lo) < 0.002
       // Pins are within ~220 m north-south: draw a gentle fixed wave rather than noise.
-      ? xs.map(function (x) { return 50 + 8 * Math.sin(((x - 22) / 286) * Math.PI * 2); })
-      : P.map(function (p) { return 74 - ((p.lat - lo) / (hi - lo)) * 48; });
+      ? xs.map(function (x) { return 34 + 6 * Math.sin(((x - 22) / 286) * Math.PI * 2); })
+      : P.map(function (p) { return 52 - ((p.lat - lo) / (hi - lo)) * 36; });
     var xy = xs.map(function (x, i) { return [x, ys[i]]; });
 
     var cur = 0;
@@ -2479,7 +2553,7 @@
       }).join("") +
       c(0, 6, "rt-start") + c(last, 6.5, "rt-end") + c(cur, 9, "rt-cur", "rt-cur") +
       // Label sits 10px below the start node (r6), baseline ~7px under the text top; white halo keeps it readable.
-      '<text class="rt-label" x="' + Math.max(4, xs[0] - 8).toFixed(1) + '" y="' + Math.min(90, ys[0] + 6 + 10 + 7).toFixed(1) + '"' +
+      '<text class="rt-label" x="' + Math.max(4, xs[0] - 8).toFixed(1) + '" y="' + (ys[0] + 23 > 62 ? ys[0] - 12 : ys[0] + 23).toFixed(1) + '"' +
         ' style="paint-order:stroke;stroke:var(--white);stroke-width:2.5;stroke-linejoin:round">' +
         esc(truncate(pts[0].title, 14)) + '</text>' +
       '</svg>';
@@ -2562,12 +2636,14 @@
     loadDayCheckins().then(function (r) { if (r && r.changed && i === T.dayIdx && !T.animating) renderDay(); });
   });
 
-  $("trail-switch").addEventListener("click", function () {
-    openWho();
-  });
-
-  $("trail-edit").addEventListener("click", function () {
-    openTripEdit();
+  // The same icon row sits on Trail, Spend and Pack.
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest(".ti");
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    if (act === "home") { show("trips"); renderTrips(); }
+    else if (act === "edit") openTripEdit();
+    else if (act === "switch") openWho();
   });
 
   window.addEventListener("resize", function () {
@@ -2904,7 +2980,7 @@
     var a = T.active;
     var routeLine = $("route-next"), distEl = $("tl-dist"), bar = $("tl-bar-fill");
     if (!a) {
-      routeLine.innerHTML = '<b>NEXT STOP</b>' + (dayStops().length ? "All stops done for this day" : "Nothing planned");
+      routeLine.textContent = "";
       return;
     }
     var line, tail, d = null, pct = 0;
@@ -2930,7 +3006,7 @@
       }
       pct = base > 0 ? Math.max(0, Math.min(1, 1 - d / base)) : 0;
     }
-    routeLine.innerHTML = '<b>NEXT STOP</b>' + esc(tail);
+    routeLine.textContent = tail;
     if (distEl) distEl.textContent = line;
     if (bar) bar.style.width = (pct * 100).toFixed(1) + "%";
     var nudge = $("tl-nudge");
@@ -3487,7 +3563,7 @@
   var packBusy = {};
 
   function openPack() {
-    $("pack-title").textContent = state.trip.name;
+    $("pack-title").textContent = "Pack · " + state.trip.name;
     if (packTripId !== String(state.trip.id)) {
       T.packing = [];
       $("pack-body").innerHTML = '<div class="tl-state">Loading the list…</div>';
@@ -3759,7 +3835,8 @@
   // trips.start_date and trips.end_date are NOT NULL in the database (checked Session F).
   var DATES_REQUIRED = true;
   var COLOUR_ORDER = ["amber", "blue", "emerald", "violet", "rose"];
-  var te = { mode: "create", backTo: "trips", crew: [], saving: false };   // crew rows: {id|null, name, colour, original}
+  var te = { mode: "create", backTo: "trips", crew: [], saving: false,   // crew rows: {id|null, name, colour, original}
+    coverUrl: null, coverBlob: null, coverPreview: null, coverUnlocked: false, coverBusy: false };
 
   function nextColour() {
     var used = te.crew.map(function (p) { return String(p.colour || "").toLowerCase(); });
@@ -3807,13 +3884,34 @@
     te.saving = false;
     $("te-start-opt").hidden = DATES_REQUIRED;
     $("te-end-opt").hidden = DATES_REQUIRED;
+    if (te.coverPreview) URL.revokeObjectURL(te.coverPreview);
+    te.coverBlob = null;
+    te.coverPreview = null;
+    te.coverUnlocked = false;
+    te.coverBusy = false;
+    $("te-cover-btn").disabled = false;
+    coverMsg("");
+  }
+
+  function coverMsg(text, isError) {
+    var el = $("te-cover-msg");
+    el.textContent = text;
+    el.classList.toggle("is-error", !!isError);
+  }
+
+  function renderCover() {
+    var url = te.coverPreview || te.coverUrl;
+    $("te-cover-prev").style.backgroundImage = url ? cssUrl(url) : "";
+    $("te-cover-btn").textContent = url ? "Change photo" : "Add photo";
   }
 
   function openTripCreate() {
     te.mode = "create";
     te.backTo = "trips";
     te.crew = [];
+    te.coverUrl = null;
     resetTripForm();
+    renderCover();
     $("te-title").textContent = "New trip";
     $("te-back-label").textContent = "Trips";
     $("te-save").textContent = "Create trip";
@@ -3829,13 +3927,16 @@
   function openTripEdit() {
     var t = state.trip;
     te.mode = "edit";
-    te.backTo = "trail";
+    // Back returns to whichever trip screen the icon was tapped on.
+    te.backTo = current ? current.id.replace("screen-", "") : "trail";
     te.crew = T.members.map(function (m) {
       return { id: m.id, name: m.name, colour: m.colour, original: m.name };
     });
+    te.coverUrl = t.cover_url || null;
     resetTripForm();
+    renderCover();
     $("te-title").textContent = "Edit trip";
-    $("te-back-label").textContent = "Trail";
+    $("te-back-label").textContent = te.backTo === "spend" ? "Spend" : te.backTo === "pack" ? "Pack" : "Trail";
     $("te-save").textContent = "Save changes";
     $("te-name").value = t.name || "";
     $("te-start").value = t.start_date ? String(t.start_date).slice(0, 10) : "";
@@ -3846,6 +3947,154 @@
   }
 
   $("new-trip").addEventListener("click", openTripCreate);
+
+  /* -- Trip PIN prompt: reused for every PIN-protected action -- */
+  var pinAsk = { onOk: null };
+
+  function askPin(why, onOk) {
+    pinAsk.onOk = onOk;
+    $("pinask-why").textContent = why;
+    $("pinask-input").value = "";
+    $("pinask-msg").textContent = "";
+    $("pinask-sheet").hidden = false;
+    setTimeout(function () { $("pinask-input").focus(); }, 50);
+  }
+  function closePinAsk() {
+    $("pinask-sheet").hidden = true;
+    pinAsk.onOk = null;
+  }
+  // Runs inside the tap or key press, so an action that opens the photo picker still counts as one.
+  function submitPinAsk() {
+    var v = $("pinask-input").value.trim();
+    if (v.length !== 4) { $("pinask-msg").textContent = "The PIN has 4 digits"; return; }
+    if (!state.trip || v !== String(state.trip.pin).trim()) {
+      $("pinask-msg").textContent = "That PIN didn't match";
+      $("pinask-input").value = "";
+      $("pinask-input").focus();
+      return;
+    }
+    var fn = pinAsk.onOk;
+    closePinAsk();
+    if (fn) fn();
+  }
+  $("pinask-ok").addEventListener("click", submitPinAsk);
+  $("pinask-input").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitPinAsk(); } });
+  $("pinask-input").addEventListener("input", function () {
+    var v = this.value.replace(/\D/g, "").slice(0, 4);
+    if (v !== this.value) this.value = v;
+  });
+  $("pinask-cancel").addEventListener("click", closePinAsk);
+  $("pinask-scrim").addEventListener("click", closePinAsk);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("pinask-sheet").hidden) closePinAsk();
+  });
+
+  /* -- Photos: shrink on the phone, then upload -- */
+  var PHOTO_BUCKET = "trip-photos";
+  var PHOTO_MAX_SIDE = 1600;
+  var PHOTO_QUALITY = 0.82;
+
+  // Phone photo -> JPEG with its longest side at most maxSide. Drawing it onto a canvas
+  // also drops the file's hidden data (including where it was taken), and browsers apply
+  // the photo's rotation flag when decoding, so sideways photos come out upright.
+  function shrinkPhoto(file, maxSide, quality) {
+    function viaImg() {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("this photo type can't be read here")); };
+        img.src = url;
+      });
+    }
+    var decode = window.createImageBitmap
+      ? createImageBitmap(file, { imageOrientation: "from-image" }).catch(viaImg)
+      : viaImg();
+    return decode.then(function (src) {
+      var w = src.width, h = src.height, k = Math.min(1, maxSide / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      var c = document.createElement("canvas");
+      c.width = cw;
+      c.height = ch;
+      c.getContext("2d").drawImage(src, 0, 0, cw, ch);
+      if (src.close) src.close();
+      return new Promise(function (resolve, reject) {
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error("the photo couldn't be prepared")); }, "image/jpeg", quality);
+      });
+    });
+  }
+
+  // "…/object/public/trip-photos/<path>" -> "<path>", for removing an old file.
+  function photoPath(url) {
+    var m = /\/object\/public\/trip-photos\/([^?#]+)/.exec(String(url || ""));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  // Uploads a new cover, points the trip at it, then removes the old file.
+  function uploadCover(trip, blob) {
+    var bucket = db.storage.from(PHOTO_BUCKET);
+    var path = String(trip.id) + "/cover-" + Date.now() + ".jpg";
+    var old = trip.cover_url;
+    return Promise.resolve(bucket.upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false }))
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var url = bucket.getPublicUrl(path).data.publicUrl;
+        return Promise.resolve(db.from("trips").update({ cover_url: url }).eq("id", trip.id).select()).then(function (r2) {
+          if (r2.error || !r2.data || !r2.data.length) {
+            Promise.resolve(bucket.remove([path])).catch(function () {});   // don't leave an unused file behind
+            throw (r2.error || new Error("the trip wasn't updated"));
+          }
+          trip.cover_url = url;
+          state.trips.forEach(function (x) { if (String(x.id) === String(trip.id)) x.cover_url = url; });
+          var oldPath = photoPath(old);
+          if (oldPath && oldPath !== path) Promise.resolve(bucket.remove([oldPath])).catch(function () {});
+          return url;
+        });
+      });
+  }
+
+  $("te-cover-btn").addEventListener("click", function () {
+    if (te.coverBusy) return;
+    // Creating a trip: the PIN is being set on this same form. Editing: anyone, with the PIN.
+    if (te.mode === "create" || te.coverUnlocked) { $("te-cover-file").click(); return; }
+    askPin("Enter the trip PIN to change the cover", function () {
+      te.coverUnlocked = true;
+      $("te-cover-file").click();
+    });
+  });
+
+  $("te-cover-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    if (!file) return;
+    var btn = $("te-cover-btn");
+    te.coverBusy = true;
+    btn.disabled = true;
+    coverMsg("Preparing photo…");
+    shrinkPhoto(file, PHOTO_MAX_SIDE, PHOTO_QUALITY).then(function (blob) {
+      if (te.mode === "create") {
+        // No trip to attach it to yet: hold it and upload right after the trip is created.
+        if (te.coverPreview) URL.revokeObjectURL(te.coverPreview);
+        te.coverBlob = blob;
+        te.coverPreview = URL.createObjectURL(blob);
+        renderCover();
+        coverMsg("");
+        return;
+      }
+      coverMsg("Uploading…");
+      return uploadCover(state.trip, blob).then(function (url) {
+        te.coverUrl = url;
+        renderCover();
+        setTrailCover(url);
+        renderTrips();
+        coverMsg("Cover updated");
+      });
+    }).catch(function (err) {
+      coverMsg("Couldn't use that photo: " + ((err && err.message) || "check your connection."), true);
+    }).then(function () {
+      te.coverBusy = false;
+      btn.disabled = false;
+    });
+  });
 
   $("te-back").addEventListener("click", function () {
     show(te.backTo);
@@ -3951,10 +4200,16 @@
             fail("The trip was made, but the crew wasn't saved: ", result);
             return;
           }
-          restoreBtn();
           state.trip = trip;
           state.member = null;
-          openWho();
+          // A cover picked before the trip existed uploads now; if it fails the trip
+          // still stands and the cover can be added from Edit trip.
+          var cover = te.coverBlob ? uploadCover(trip, te.coverBlob).catch(function () {}) : Promise.resolve();
+          return cover.then(function () {
+            restoreBtn();
+            renderTrips();
+            openWho();
+          });
         });
       }, function (err) { fail("Couldn't create the trip: ", { error: err }); });
       return;
