@@ -1332,6 +1332,120 @@
   }
   .loc-btn svg { width: 17px; height: 17px; }
   .loc-btn:disabled { opacity: .6; cursor: default; }
+
+  /* ---------- Stop photos (Session F, Step 5) ---------- */
+  .tl-photos { display: flex; gap: 6px; margin: 8px 0 0 42px; }
+  .tl-photo {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--slate-100) center / cover no-repeat;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .tl-row.is-ahead .tl-photo { background-color: var(--glass-14); }
+  .tl-photo-more {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(8,28,18,.55);
+    color: var(--white);
+    font: 700 14px var(--font-body);
+  }
+  .sp-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .sp-grid:empty { display: none; }
+  .sp-thumb {
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--glass-10) center / cover no-repeat;
+    cursor: pointer;
+  }
+
+  /* Full-screen photo viewer: swipe left or right, loops at both ends. */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    background: #05110b;
+    color: var(--white);
+  }
+  .viewer[hidden] { display: none; }
+  .vw-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(6px, env(safe-area-inset-top)) 6px 4px 16px;
+  }
+  .vw-count { font: 700 14px var(--font-body); font-variant-numeric: tabular-nums; color: var(--glass-85); }
+  .vw-x {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--white);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .vw-x span {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--glass-14);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+  }
+  .vw-x svg { width: 16px; height: 16px; }
+  .vw-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .vw-img { max-width: 100%; max-height: 100%; object-fit: contain; -webkit-user-drag: none; }
+  .vw-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  }
+  .vw-who { font-size: 15px; font-weight: 700; }
+  .vw-when { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--glass-70); }
+  .vw-del {
+    flex: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--glass-14);
+    color: #f3a58c;
+    font: 700 13px var(--font-body);
+    cursor: pointer;
+  }
+  .vw-del svg { width: 16px; height: 16px; }
+  .vw-del.is-armed { background: var(--terra-600); color: var(--white); }
+  .vw-del[hidden] { display: none; }
   .fld-t { resize: none; font-weight: 500; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips-icon { margin-top: 8px; }
@@ -1432,6 +1546,9 @@
     .ti span { transition: transform .35s var(--ease-spring); }
     .ti:active span { transform: scale(.9); }
     .trail-photo { transition: opacity .5s ease; }
+    .vw-img.is-settling { transition: transform .25s var(--ease-spring); }
+    .tl-photo { transition: transform .3s var(--ease-spring); }
+    .tl-photo:active { transform: scale(.94); }
     .new-trip { transition: transform .35s var(--ease-spring), border-color .2s ease, background-color .2s ease; }
     .new-trip:active { transform: scale(.98); }
     .widget-fill { transition: width .8s var(--ease-spring); }
@@ -1761,6 +1878,11 @@
           <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
         <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
           <div class="chips" id="who-chips"></div></div>
+        <div class="fld" id="photos-wrap" hidden><span class="fld-l">Photos</span>
+          <div class="sp-grid" id="sp-grid"></div>
+          <button class="loc-btn" type="button" id="sp-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="sp-add-label">Add photos</span></button>
+          <input type="file" id="sp-file" accept="image/*" multiple hidden>
+        </div>
         <div id="done-wrap"><label class="tick"><input type="checkbox" id="add-done"> <span>We've already done this</span></label></div>
         <div class="sheet-msg" id="add-msg" role="alert"></div>
       </div>
@@ -1768,6 +1890,18 @@
         <button class="btn-primary" type="button" id="add-save" style="margin-top:0">Save stop</button>
         <button class="btn-danger" type="button" id="stop-delete" hidden>Delete this stop</button>
       </div>
+    </div>
+  </div>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo" hidden>
+    <div class="vw-top">
+      <span class="vw-count" id="vw-count"></span>
+      <button class="vw-x" type="button" id="vw-close" aria-label="Close"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span></button>
+    </div>
+    <div class="vw-stage" id="vw-stage"><img class="vw-img" id="vw-img" alt=""></div>
+    <div class="vw-foot">
+      <div><div class="vw-who" id="vw-who"></div><div class="vw-when" id="vw-when"></div></div>
+      <button class="vw-del" type="button" id="vw-del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/></svg><span id="vw-del-label">Delete</span></button>
     </div>
   </div>
 
@@ -1909,6 +2043,8 @@
   // listed by id, so a new sheet is covered the moment its markup exists.
   function closeAllSheets() {
     document.querySelectorAll(".sheet").forEach(function (sh) { sh.hidden = true; });
+    var vwr = document.getElementById("viewer");
+    if (vwr) vwr.hidden = true;
     deleteArmed = false;
     expDeleteArmed = false;
     packDeleteArmed = false;
@@ -2268,11 +2404,12 @@
     active: null, activeLegM: 0, legBase: {},
     animating: false, drawKey: "", popKeys: {},
     expenses: [],            // Spend screen only: {id, payer_id, title, amount, spent_at}, newest first
-    packing: []              // Pack screen only: {id, item, packed, packed_by, added_by}, oldest first
+    packing: [],             // Pack screen only: {id, item, packed, packed_by, added_by}, oldest first
+    photos: []               // stop photos for the open trip: {id, stop_id, added_by, path, thumb_path, created_at}
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
   var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null,
-    packDebounce: null, membersDebounce: null, tripDebounce: null, tick: null };
+    packDebounce: null, membersDebounce: null, tripDebounce: null, photoDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2437,10 +2574,13 @@
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, maps_link, note")
         .eq("trip_id", tripId)
         .order("stop_at", { ascending: true }),
-      db.from("trips").select("*").eq("id", tripId)
+      db.from("trips").select("*").eq("id", tripId),
+      db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
+        .eq("trip_id", tripId).order("created_at", { ascending: true })
     ]).then(function (r) {
       if (token !== T.loadToken) return;
       if (r[0].error || r[1].error) { trailError(); return; }
+      T.photos = r[3].error ? [] : (r[3].data || []);
       if (!r[2].error) {
         var row = (r[2].data || [])[0];
         if (!row) { tripGone(); return; }
@@ -2704,10 +2844,10 @@
       var card;
       if (st === "done") {
         card = '<div class="tl-card"><div class="tl-top">' + icon + title +
-          '<span class="pill pill-done">Done</span></div>' + note + whoHtml(s) + '</div>';
+          '<span class="pill pill-done">Done</span></div>' + note + photosHtml(s) + whoHtml(s) + '</div>';
       } else if (st === "ahead") {
         card = '<div class="tl-card"><div class="tl-top">' + icon + title +
-          '<span class="pill pill-ahead">Ahead</span></div>' + note + whoHtml(s) + '</div>';
+          '<span class="pill pill-ahead">Ahead</span></div>' + note + photosHtml(s) + whoHtml(s) + '</div>';
       } else {
         card = activeCardHtml(s, icon, title);
       }
@@ -2715,6 +2855,7 @@
         '<time class="tl-time">' + esc(timeOf(s.stop_at)) + '</time>' +
         '<span class="tl-dot" aria-hidden="true"></span>' + card + '</li>';
     }).join("") + '</ol>' + addCard;
+    applyBgs(tl);
   }
 
   function activeCardHtml(s, icon, title) {
@@ -2724,7 +2865,7 @@
     var here = [], ahead = [];
     T.members.forEach(function (m) { (hereIds.has(String(m.id)) ? here : ahead).push(m); });
     return '<div class="tl-card" id="tl-active-card">' +
-      '<div class="tl-top">' + icon + title + '<span id="tl-badge-slot"></span></div>' +
+      '<div class="tl-top">' + icon + title + '<span id="tl-badge-slot"></span></div>' + photosHtml(s) +
       '<div class="tl-bar" aria-hidden="true"><span id="tl-bar-fill"></span></div>' +
       '<div class="tl-dist" id="tl-dist"></div>' +
       '<div id="tl-nudge"></div>' +
@@ -2822,6 +2963,7 @@
     $("add-note").value = "";
     $("add-done").checked = false;
     $("add-msg").textContent = "";
+    $("photos-wrap").hidden = true;   // a stop needs to exist before it can hold photos
     addPick.group = "travel";
     addPick.icon = "car";
     renderAddPicker();
@@ -2858,6 +3000,8 @@
       if (String(c.stop_id) === String(stop.id)) whoPicked.add(String(c.member_id));
     });
     renderWhoChips();
+    $("photos-wrap").hidden = false;
+    renderSheetPhotos();
     $("add-sheet").hidden = false;
   }
 
@@ -2885,7 +3029,9 @@
 
   $("tl").addEventListener("click", function (e) {
     if (e.target.closest(".tl-pin")) return;
-    if (isEnded()) return;   // read-only: cards don't open
+    var tile = e.target.closest("[data-photo-stop]");
+    if (tile) { openViewer(tile.getAttribute("data-photo-stop"), +tile.getAttribute("data-photo-idx")); return; }
+    if (isEnded()) return;   // read-only: cards don't open (photos above still do)
     if (e.target.closest("#tl-end")) { askEndTrip(); return; }
     if (e.target.closest("#tl-add")) { openAddSheet(); return; }
     if (e.target.closest("#tl-nudge")) { if (T.active) openStopSheet(T.active); return; }
@@ -3078,6 +3224,7 @@
       return;
     }
     btn.disabled = true;
+    var goingPhotos = photosFor(editStop.id);
     // checkins_stop_id_fkey is ON DELETE CASCADE: the stop's check-ins go with it.
     Promise.resolve(
       db.from("stops").delete().eq("id", editStop.id).select()
@@ -3092,6 +3239,9 @@
         $("add-msg").textContent = "Couldn't delete that stop. Nothing was removed.";
         return;
       }
+      removePhotoFiles(goingPhotos);
+      var gone = goingPhotos.map(function (p) { return String(p.id); });
+      T.photos = T.photos.filter(function (p) { return gone.indexOf(String(p.id)) < 0; });
       closeSheet();
       reloadStops();
     }, function (err) {
@@ -3329,6 +3479,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "packing" }, packingSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "members" }, membersSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "trips" }, tripsSoon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "stop_photos" }, photosSoon)
       .subscribe(function (status) {
         if (status === "SUBSCRIBED") { stopFallback(); refreshDay(); }
         else startFallback();
@@ -3402,6 +3553,7 @@
     if (live.packDebounce) { clearTimeout(live.packDebounce); live.packDebounce = null; }
     if (live.membersDebounce) { clearTimeout(live.membersDebounce); live.membersDebounce = null; }
     if (live.tripDebounce) { clearTimeout(live.tripDebounce); live.tripDebounce = null; }
+    if (live.photoDebounce) { clearTimeout(live.photoDebounce); live.photoDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
   }
 
@@ -4501,11 +4653,16 @@
       danger: true
     }, function (pin) {
       var cover = photoPath(trip.cover_url);
-      return Promise.resolve(db.rpc("delete_trip", { p_trip: trip.id, p_pin: pin })).then(function (res) {
-        if (res.error) throw rpcError(res, "Couldn't delete the trip.");
-        // The database can't remove stored files itself; do it here, best effort.
-        if (cover) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([cover])).catch(function () {});
-        tripGone();
+      var listed = Promise.resolve(db.from("stop_photos").select("path, thumb_path").eq("trip_id", trip.id))
+        .then(function (r) { return r.error ? [] : (r.data || []); }, function () { return []; });
+      return listed.then(function (files) {
+        return Promise.resolve(db.rpc("delete_trip", { p_trip: trip.id, p_pin: pin })).then(function (res) {
+          if (res.error) throw rpcError(res, "Couldn't delete the trip.");
+          // The database can't remove stored files itself; do it here, best effort.
+          if (cover) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([cover])).catch(function () {});
+          removePhotoFiles(files);
+          tripGone();
+        });
       });
     });
   });
@@ -4529,6 +4686,257 @@
       }, function () {});
     }, LIVE_DEBOUNCE_MS);
   }
+
+  /* ---------- Stop photos ---------- */
+  // Anyone adds, no PIN; the uploader's name shows under each photo; two-tap delete.
+  // Each photo is stored twice: 1600px for full screen, 400px for the tiles.
+  var THUMB_SIDE = 400;
+  var THUMB_QUALITY = 0.75;
+
+  function photoUrl(path) { return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl; }
+
+  function photosFor(stopId) {
+    var id = String(stopId);
+    return (T.photos || []).filter(function (p) { return String(p.stop_id) === id; });
+  }
+
+  function applyBgs(root) {
+    root.querySelectorAll("[data-bg]").forEach(function (el) {
+      el.style.backgroundImage = cssUrl(el.getAttribute("data-bg"));
+      el.removeAttribute("data-bg");
+    });
+  }
+
+  // Up to three tiles; with more than three, the third shows how many more there are.
+  function photosHtml(s) {
+    var list = photosFor(s.id);
+    if (!list.length) return "";
+    return '<div class="tl-photos">' + list.slice(0, 3).map(function (p, i) {
+      var more = i === 2 && list.length > 3;
+      return '<button class="tl-photo" type="button" data-photo-stop="' + esc(s.id) + '" data-photo-idx="' + i + '"' +
+        ' data-bg="' + esc(photoUrl(p.thumb_path)) + '"' +
+        ' aria-label="' + (more ? "Photos, " + list.length + " in all" : "Photo " + (i + 1) + " of " + list.length) + '">' +
+        (more ? '<span class="tl-photo-more">+' + (list.length - 2) + '</span>' : '') + '</button>';
+    }).join("") + '</div>';
+  }
+
+  function removePhotoFiles(list) {
+    var paths = [];
+    (list || []).forEach(function (p) { if (p.path) paths.push(p.path); if (p.thumb_path) paths.push(p.thumb_path); });
+    if (paths.length) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove(paths)).catch(function () {});
+  }
+
+  function loadPhotos() {
+    if (!state.trip) return Promise.resolve();
+    var tripId = state.trip.id;
+    return Promise.resolve(
+      db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
+        .eq("trip_id", tripId).order("created_at", { ascending: true })
+    ).then(function (r) {
+      if (r.error || !state.trip || String(state.trip.id) !== String(tripId)) return;
+      T.photos = r.data || [];
+    }, function () {});
+  }
+
+  // A photo added or removed on another phone.
+  function photosSoon() {
+    if (live.photoDebounce) clearTimeout(live.photoDebounce);
+    live.photoDebounce = setTimeout(function () {
+      live.photoDebounce = null;
+      if (document.hidden) return;
+      loadPhotos().then(function () {
+        if (!$("viewer").hidden) return;
+        if (!$("add-sheet").hidden) { if (sheetMode === "edit") renderSheetPhotos(); return; }
+        if (current && current.id === "screen-trail" && T.ready && !T.animating) renderDay();
+      });
+    }, LIVE_DEBOUNCE_MS);
+  }
+
+  /* -- In the stop sheet -- */
+  function renderSheetPhotos() {
+    var grid = $("sp-grid");
+    if (!editStop) { grid.innerHTML = ""; return; }
+    var list = photosFor(editStop.id);
+    grid.innerHTML = list.map(function (p, i) {
+      return '<button class="sp-thumb" type="button" data-sp-idx="' + i + '" data-bg="' + esc(photoUrl(p.thumb_path)) + '"' +
+        ' aria-label="Photo ' + (i + 1) + ' of ' + list.length + '"></button>';
+    }).join("");
+    applyBgs(grid);
+  }
+
+  $("sp-grid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sp-idx]");
+    if (b && editStop) openViewer(editStop.id, +b.getAttribute("data-sp-idx"));
+  });
+
+  var spBusy = false;
+  $("sp-add").addEventListener("click", function () { if (!spBusy) $("sp-file").click(); });
+
+  $("sp-file").addEventListener("change", function () {
+    var files = Array.prototype.slice.call(this.files || []);
+    this.value = "";
+    if (!files.length || !editStop) return;
+    var stop = editStop, trip = state.trip;
+    var btn = $("sp-add"), label = $("sp-add-label"), msg = $("add-msg");
+    var bucket = db.storage.from(PHOTO_BUCKET);
+    spBusy = true;
+    btn.disabled = true;
+    msg.textContent = "";
+    var i = 0, added = 0;
+    function next() {
+      if (i >= files.length) return Promise.resolve();
+      var f = files[i++];
+      label.textContent = "Adding " + i + " of " + files.length + "…";
+      var base = String(trip.id) + "/stops/" + String(stop.id) + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+      var path = base + ".jpg", thumb = base + "-t.jpg";
+      return Promise.all([
+        shrinkPhoto(f, PHOTO_MAX_SIDE, PHOTO_QUALITY),
+        shrinkPhoto(f, THUMB_SIDE, THUMB_QUALITY)
+      ]).then(function (blobs) {
+        var opts = { contentType: "image/jpeg", cacheControl: "31536000", upsert: false };
+        return Promise.all([
+          Promise.resolve(bucket.upload(path, blobs[0], opts)),
+          Promise.resolve(bucket.upload(thumb, blobs[1], opts))
+        ]);
+      }).then(function (ups) {
+        var bad = ups.filter(function (u) { return u.error; })[0];
+        if (bad) { removePhotoFiles([{ path: path, thumb_path: thumb }]); throw bad.error; }
+        return Promise.resolve(db.from("stop_photos").insert({
+          trip_id: trip.id, stop_id: stop.id,
+          added_by: state.member ? state.member.id : null,
+          path: path, thumb_path: thumb
+        }).select());
+      }).then(function (res) {
+        if (res.error || !res.data || !res.data[0]) {
+          removePhotoFiles([{ path: path, thumb_path: thumb }]);
+          throw (res.error || new Error("the photo wasn't saved"));
+        }
+        T.photos.push(res.data[0]);
+        added++;
+        if (editStop && String(editStop.id) === String(stop.id)) renderSheetPhotos();
+        return next();
+      });
+    }
+    next().catch(function (err) {
+      msg.textContent = "Couldn't add a photo: " + ((err && err.message) || "check your connection.");
+    }).then(function () {
+      spBusy = false;
+      btn.disabled = false;
+      label.textContent = "Add photos";
+      if (added) renderDay();
+    });
+  });
+
+  /* -- Full-screen viewer -- */
+  var vw = { stopId: null, idx: 0, x0: null, y0: null, armed: false };
+
+  function vwList() { return vw.stopId == null ? [] : photosFor(vw.stopId); }
+
+  function openViewer(stopId, idx) {
+    vw.stopId = String(stopId);
+    var list = vwList();
+    if (!list.length) return;
+    vw.idx = Math.max(0, Math.min(idx || 0, list.length - 1));
+    renderViewer();
+    $("viewer").hidden = false;
+  }
+  function closeViewer() { $("viewer").hidden = true; vw.stopId = null; }
+
+  function renderViewer() {
+    var list = vwList();
+    if (!list.length) { closeViewer(); return; }
+    var p = list[vw.idx];
+    var img = $("vw-img");
+    img.src = photoUrl(p.path);
+    img.alt = "Photo " + (vw.idx + 1) + " of " + list.length + ", added by " + memberName(p.added_by);
+    $("vw-count").textContent = (vw.idx + 1) + " / " + list.length;
+    $("vw-who").textContent = memberName(p.added_by);
+    var d = new Date(p.created_at);
+    $("vw-when").textContent = isNaN(d.getTime()) ? "" :
+      d.getDate() + " " + MONTHS[d.getMonth()] + " · " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    vw.armed = false;
+    var del = $("vw-del");
+    del.hidden = isEnded();
+    del.disabled = false;
+    del.classList.remove("is-armed");
+    $("vw-del-label").textContent = "Delete";
+    // Warm the neighbours so a swipe shows the next photo at once.
+    [1, -1].forEach(function (k) {
+      if (list.length < 2) return;
+      var q = list[(vw.idx + k + list.length) % list.length];
+      (new Image()).src = photoUrl(q.path);
+    });
+  }
+
+  // Loops: past the last comes the first, before the first comes the last.
+  function stepViewer(d) {
+    var n = vwList().length;
+    if (n < 2) return;
+    vw.idx = (vw.idx + d + n) % n;
+    renderViewer();
+  }
+
+  var stage = $("vw-stage");
+  stage.addEventListener("pointerdown", function (e) {
+    vw.x0 = e.clientX; vw.y0 = e.clientY;
+    $("vw-img").classList.remove("is-settling");
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  stage.addEventListener("pointermove", function (e) {
+    if (vw.x0 == null || vwList().length < 2) return;
+    $("vw-img").style.transform = "translateX(" + (e.clientX - vw.x0) + "px)";
+  });
+  function endSwipe(e, cancelled) {
+    if (vw.x0 == null) return;
+    var dx = cancelled ? 0 : e.clientX - vw.x0, dy = cancelled ? 0 : e.clientY - vw.y0;
+    vw.x0 = null;
+    var img = $("vw-img");
+    img.classList.add("is-settling");
+    img.style.transform = "";
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepViewer(dx < 0 ? 1 : -1);
+  }
+  stage.addEventListener("pointerup", function (e) { endSwipe(e, false); });
+  stage.addEventListener("pointercancel", function (e) { endSwipe(e, true); });
+
+  $("vw-close").addEventListener("click", closeViewer);
+  document.addEventListener("keydown", function (e) {
+    if ($("viewer").hidden) return;
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowRight") stepViewer(1);
+    else if (e.key === "ArrowLeft") stepViewer(-1);
+  });
+
+  $("vw-del").addEventListener("click", function () {
+    var list = vwList(), p = list[vw.idx];
+    if (!p || isEnded()) return;
+    var btn = this;
+    if (!vw.armed) {
+      vw.armed = true;
+      btn.classList.add("is-armed");
+      $("vw-del-label").textContent = "Tap again to delete";
+      return;
+    }
+    btn.disabled = true;
+    Promise.resolve(db.from("stop_photos").delete().eq("id", p.id).select()).then(function (res) {
+      if (res.error || !res.data || !res.data.length) {
+        btn.disabled = false;
+        vw.armed = false;
+        btn.classList.remove("is-armed");
+        $("vw-del-label").textContent = res.error ? "Couldn't delete" : "Not deleted";
+        return;
+      }
+      removePhotoFiles([p]);
+      T.photos = T.photos.filter(function (x) { return String(x.id) !== String(p.id); });
+      var left = vwList().length;
+      if (!left) closeViewer();
+      else { vw.idx = vw.idx % left; renderViewer(); }
+      if (!$("add-sheet").hidden && sheetMode === "edit") renderSheetPhotos();
+      renderDay();
+    }, function () {
+      btn.disabled = false;
+      $("vw-del-label").textContent = "Couldn't delete";
+    });
+  });
 
   /* ---------- Back buttons ---------- */
   document.querySelectorAll("[data-back]").forEach(function (btn) {
