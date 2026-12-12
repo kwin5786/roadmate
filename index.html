@@ -466,13 +466,13 @@
   .btn-primary svg { width: 18px; height: 18px; }
 
   /* ---------- Trail (dark screen) ---------- */
-  body.is-trail {
+  body.is-trip {
     background-color: var(--forest-800);
     background-image: none;
     color: var(--glass-85);
   }
-  body.is-trail .app { padding: 0; }
-  body.is-trail .brand { display: none; }
+  body.is-trip .app { padding: 0; }
+  body.is-trip .brand { display: none; }
 
   #screen-trail { height: 100vh; height: 100dvh; min-height: 0; }
 
@@ -934,6 +934,7 @@
     box-shadow: inset 0 0 0 1px var(--glass-10), var(--shadow-route);
     transform: translateX(-50%);
   }
+  .pill-nav[hidden] { display: none; }
   .pn-item {
     flex: 1;
     display: flex;
@@ -945,6 +946,10 @@
     font-size: 11px;
     font-weight: 700;
     color: var(--glass-85);
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
   }
   .pn-item svg { width: 20px; height: 20px; }
   .pn-item.is-active { background: var(--glass-14); color: var(--white); }
@@ -1310,25 +1315,6 @@
 
     <div class="tl" id="tl"></div>
 
-    <nav class="pill-nav" aria-label="Trip sections">
-      <span class="pn-item is-active" aria-current="page">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
-        Trail
-      </span>
-      <span class="pn-item is-inert" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="13.5" r="1.2"/></svg>
-        Spend
-      </span>
-      <span class="pn-item is-inert" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0v9a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19z"/><path d="M9.5 4.8V3.5h5v1.3"/><path d="M9.5 14h5v3.5h-5z"/></svg>
-        Pack
-      </span>
-      <span class="pn-item is-inert" aria-disabled="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>
-        Summary
-      </span>
-    </nav>
-
     <div class="sheet" id="add-sheet" hidden>
       <div class="sheet-scrim" id="add-scrim"></div>
       <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
@@ -1366,6 +1352,25 @@
       </div>
     </div>
   </section>
+
+  <nav class="pill-nav" id="pill-nav" aria-label="Trip sections" hidden>
+    <button class="pn-item is-active" type="button" data-nav="trail" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
+      Trail
+    </button>
+    <button class="pn-item is-inert" type="button" data-nav="spend" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="13.5" r="1.2"/></svg>
+      Spend
+    </button>
+    <button class="pn-item is-inert" type="button" data-nav="pack" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0v9a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19z"/><path d="M9.5 4.8V3.5h5v1.3"/><path d="M9.5 14h5v3.5h-5z"/></svg>
+      Pack
+    </button>
+    <button class="pn-item is-inert" type="button" data-nav="summary" aria-disabled="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>
+      Summary
+    </button>
+  </nav>
 </main>
 
 <script>
@@ -1425,6 +1430,7 @@
 
   /* ---------- Screen switching ---------- */
   var current = null;
+  var TRIP_SCREENS = { trail: 1, spend: 1, pack: 1, summary: 1 };
   function show(name) {
     var next = $("screen-" + name);
     if (current) current.classList.remove("is-active", "is-entering");
@@ -1436,10 +1442,24 @@
     current = next;
     window.scrollTo(0, 0);
     // Dark theme, GPS watch and polling all follow the active screen from here only.
-    var onTrail = name === "trail";
-    document.body.classList.toggle("is-trail", onTrail);
-    if (onTrail) { startWatch(); startLive(); } else { stopWatch(); stopLive(); }
+    var onTrip = !!TRIP_SCREENS[name];
+    document.body.classList.toggle("is-trip", onTrip);
+    $("pill-nav").hidden = !onTrip;
+    $("pill-nav").querySelectorAll(".pn-item").forEach(function (b) {
+      var on = b.getAttribute("data-nav") === name;
+      b.classList.toggle("is-active", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    if (onTrip) startLive(); else stopLive();
+    if (name === "trail") startWatch(); else stopWatch();
   }
+
+  $("pill-nav").addEventListener("click", function (e) {
+    var b = e.target.closest(".pn-item");
+    if (!b || b.classList.contains("is-inert")) return;
+    var name = b.getAttribute("data-nav");
+    if (name && $("screen-" + name)) show(name);
+  });
 
   /* ---------- 1. Trips ---------- */
   function renderTripSkeleton() {
