@@ -80,15 +80,31 @@
 
     /* The launch screens' free-standing text. Defaults are the daytime look, so
        nothing changes at midday; a mood class on <body> overrides them. */
+    /* Frosted glass on the launch screens: a light veil, heavily blurred, with a bright
+       hairline edge — the sky and the hills read straight through it. The veil's strength
+       and the ink follow the mood, because the same pane sits over a noon sky and a
+       midnight one. Defaults here are the daytime set. */
+    --card-bg: rgba(255,255,255,.52);
+    --card-bg-hi: rgba(255,255,255,.66);
+    --card-line: rgba(255,255,255,.80);
+    --card-line-hi: rgba(255,255,255,.95);
+    --card-ink: #0f2f1f;
+    --card-ink-soft: rgba(15,47,31,.74);
+    --card-ink-faint: rgba(15,47,31,.52);
+    --card-err: #a8331a;
+    --card-scheme: light;
+    --chip-bg: rgba(16,185,129,.16);
+    --chip-line: rgba(10,120,85,.35);
+    --chip-ink: #0a6b4e;
+    --card-blur: blur(22px) saturate(1.3);
+    --card-shadow: 0 14px 34px -14px rgba(10,30,22,.55);
+
     --ink: #0f2f1f;
     --ink-brand: #143d29;
     --ink-soft: #64748b;
     --ink-link: #2d6a4f;
     --ink-faint: #94a3b8;
-    --nt-color: #1b4332;
-    --nt-border: #c5e2d3;
-    --nt-bg: rgba(255,255,255,.6);
-    --nt-ico: #e1f0e8;
+    --ink-err: #bf4b28;
     --page-bg: #f2f8f5;
 
     --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -289,38 +305,40 @@
   .trip-card {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
-    padding: 18px 18px 18px 20px;
-    border: 1px solid rgba(20,61,41,.06);
+    padding: 12px 14px;
+    border: 1px solid var(--card-line);
     border-radius: var(--r-card);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
     text-align: left;
     cursor: pointer;
     font: inherit;
     color: inherit;
   }
-  .trip-card:hover { border-color: var(--forest-200); }
-  .trip-card:active { background: var(--forest-50); }
+  .trip-card:hover { border-color: var(--card-line-hi); }
+  .trip-card:active { background: var(--card-bg-hi); }
 
   .trip-body { flex: 1; min-width: 0; }
   .trip-name {
     font-family: var(--font-head);
     font-weight: 600;
-    font-size: 19px;
+    font-size: 17px;
     letter-spacing: -0.015em;
-    color: var(--forest-800);
-    margin: 0 0 4px;
+    color: var(--card-ink);
+    margin: 0 0 2px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .trip-dates {
     font-family: var(--font-head);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
-    color: var(--slate-500);
+    color: var(--card-ink-soft);
     font-variant-numeric: tabular-nums;
   }
 
@@ -328,11 +346,16 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
-    font-weight: 700;
+    flex: none;
+    padding: 4px 9px 4px 7px;
+    border-radius: var(--r-pill);
+    background: var(--chip-bg);
+    box-shadow: inset 0 0 0 1px var(--chip-line);
+    font-size: 10.5px;
+    font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: var(--forest-500);
+    color: var(--chip-ink);
   }
   .live-dot {
     position: relative;
@@ -350,8 +373,8 @@
     opacity: 0;
   }
 
-  .chev { color: var(--slate-300); flex: none; }
-  .chev svg { width: 20px; height: 20px; display: block; }
+  .chev { color: var(--card-ink-faint); flex: none; }
+  .chev svg { width: 18px; height: 18px; display: block; }
 
   .new-trip {
     display: flex;
@@ -360,20 +383,23 @@
     width: 100%;
     margin-top: 12px;
     padding: 16px 18px;
-    border: 1.5px dashed var(--nt-border);
+    border: 1.5px dashed var(--card-line-hi);
     border-radius: var(--r-tile);
-    background: var(--nt-bg);
-    color: var(--nt-color);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    color: var(--card-ink-soft);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
-  .new-trip:hover { border-color: var(--forest-300); background: #fff; }
+  .new-trip:hover { border-color: var(--forest-300); background: var(--card-bg); }
   .new-trip-icon {
     width: 36px;
     height: 36px;
     border-radius: 12px;
-    background: var(--nt-ico);
+    background: rgba(255,255,255,.18);
+    box-shadow: inset 0 0 0 1px var(--card-line);
     display: grid;
     place-items: center;
     flex: none;
@@ -395,14 +421,16 @@
   .state {
     padding: 22px 20px;
     border-radius: var(--r-card);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: inset 0 0 0 1px var(--card-line), var(--card-shadow);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--slate-500);
+    color: var(--card-ink-soft);
     text-align: center;
   }
-  .state.is-error { color: var(--terra-600); }
+  .state.is-error { color: var(--card-err); }
   .state button {
     margin-top: 12px;
     padding: 9px 18px;
@@ -416,9 +444,11 @@
   .skeleton {
     height: 78px;
     border-radius: var(--r-card);
-    background: linear-gradient(90deg, #fff 0%, var(--forest-50) 50%, #fff 100%);
+    background: linear-gradient(90deg, var(--card-bg) 0%, var(--card-bg-hi) 50%, var(--card-bg) 100%);
     background-size: 200% 100%;
-    box-shadow: var(--shadow-card);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: inset 0 0 0 1px var(--card-line);
   }
 
   /* ---------- PIN ---------- */
@@ -430,8 +460,11 @@
     padding: 6px 14px 6px 10px;
     margin-bottom: 16px;
     border-radius: var(--r-pill);
-    background: var(--forest-100);
-    color: var(--forest-600);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    color: var(--card-ink);
     font-size: 13px;
     font-weight: 600;
   }
@@ -444,21 +477,23 @@
   .pin-box {
     width: 64px;
     height: 76px;
-    border: 2px solid var(--slate-200);
+    border: 2px solid var(--card-line);
     border-radius: var(--r-tile);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
     text-align: center;
     font-family: var(--font-head);
     font-size: 32px;
     font-weight: 600;
-    color: var(--forest-800);
-    caret-color: var(--forest-500);
+    color: var(--card-ink);
+    caret-color: var(--card-ink);
     -webkit-text-security: disc;
     outline: none;
   }
-  .pin-box:focus { border-color: var(--forest-500); }
-  .pin-box.is-filled { border-color: var(--forest-200); background: var(--forest-50); }
+  .pin-box:focus { border-color: var(--card-line-hi); }
+  .pin-box.is-filled { border-color: var(--card-line-hi); background: var(--card-bg-hi); }
   .pin-row.is-wrong .pin-box { border-color: var(--terra-500); }
   .pin-row.is-busy .pin-box { opacity: .6; }
 
@@ -467,7 +502,7 @@
     text-align: center;
     font-size: 14px;
     font-weight: 600;
-    color: var(--terra-600);
+    color: var(--ink-err);
   }
   .pin-hint {
     text-align: center;
@@ -482,16 +517,18 @@
     align-items: center;
     gap: 10px;
     padding: 10px 18px 10px 10px;
-    border: 1px solid rgba(20,61,41,.08);
+    border: 1px solid var(--card-line);
     border-radius: var(--r-pill);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
     font: 600 16px var(--font-body);
-    color: var(--forest-800);
+    color: var(--card-ink);
     cursor: pointer;
   }
-  .person:hover { border-color: var(--forest-200); }
-  .person:active { background: var(--forest-50); }
+  .person:hover { border-color: var(--card-line-hi); }
+  .person:active { background: var(--card-bg-hi); }
   .swatch {
     width: 26px;
     height: 26px;
@@ -527,8 +564,10 @@
     width: 100%;
     padding: 18px 20px;
     border-radius: var(--r-card);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: inset 0 0 0 1px var(--card-line), var(--card-shadow);
     text-align: left;
   }
   .done-row {
@@ -538,13 +577,13 @@
     gap: 12px;
     padding: 6px 0;
   }
-  .done-row + .done-row { border-top: 1px solid var(--slate-100); padding-top: 12px; margin-top: 6px; }
+  .done-row + .done-row { border-top: 1px solid var(--card-line); padding-top: 12px; margin-top: 6px; }
   .done-label {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--slate-400);
+    color: var(--card-ink-faint);
   }
   .done-value {
     display: inline-flex;
@@ -553,7 +592,7 @@
     font-family: var(--font-head);
     font-weight: 600;
     font-size: 17px;
-    color: var(--forest-800);
+    color: var(--card-ink);
     text-align: right;
   }
   .done-value .swatch { width: 16px; height: 16px; }
@@ -692,16 +731,17 @@
   .prog-track { flex: 1; min-width: 40px; height: 6px; border-radius: var(--r-pill); background: var(--glass-22); overflow: hidden; }
   .prog-cap { flex: none; font-size: 12px; font-weight: 700; color: var(--white); font-variant-numeric: tabular-nums; }
   .trip-thumb {
-    width: 52px;
-    height: 52px;
+    width: 46px;
+    height: 46px;
     flex: none;
-    border-radius: 14px;
-    background: var(--forest-100) center / cover no-repeat;
+    border-radius: 13px;
+    background: rgba(255,255,255,.16) center / cover no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--card-line), 0 2px 8px -2px rgba(10,30,22,.4);
     display: grid;
     place-items: center;
-    color: var(--forest-500);
+    color: var(--card-ink-soft);
   }
-  .trip-thumb svg { width: 22px; height: 22px; }
+  .trip-thumb svg { width: 20px; height: 20px; }
 
   /* ---------- Trip create / edit (light screen, like the launch screens) ---------- */
   .cover-box { display: flex; align-items: center; gap: 12px; }
@@ -710,15 +750,17 @@
     height: 64px;
     flex: none;
     border-radius: 12px;
-    background: var(--forest-100) center / cover no-repeat;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg) center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px var(--card-line), var(--card-shadow);
   }
   .cover-btn {
     padding: 11px 16px;
-    border: 1.5px solid var(--forest-200);
+    border: 1.5px solid var(--card-line);
     border-radius: var(--r-pill);
-    background: #fff;
-    color: var(--forest-600);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    color: var(--card-ink);
     font: 700 14px var(--font-body);
     cursor: pointer;
   }
@@ -733,14 +775,19 @@
   .tf-i {
     width: 100%;
     padding: 13px 14px;
-    border: 1.5px solid var(--slate-200);
+    border: 1.5px solid var(--card-line);
     border-radius: var(--r-tile);
-    background: #fff;
-    box-shadow: var(--shadow-card);
-    color: var(--forest-800);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
+    color: var(--card-ink);
     font: 600 15px var(--font-body);
+    /* Draws the date picker's own control to match the pane, light or dark. */
+    color-scheme: var(--card-scheme);
   }
-  .tf-i:focus { outline: 0; border-color: var(--forest-500); }
+  .tf-i::placeholder { color: var(--card-ink-faint); }
+  .tf-i:focus { outline: 0; border-color: var(--card-line-hi); }
   .tf-row { display: flex; gap: 12px; }
   .tf-row .tf { flex: 1; min-width: 0; }
   .tf-pin { font-family: var(--font-head); font-size: 20px; letter-spacing: .4em; }
@@ -752,18 +799,20 @@
     gap: 10px;
     width: 100%;
     padding: 8px 10px 8px 10px;
-    border: 1.5px solid transparent;
+    border: 1.5px solid var(--card-line);
     border-radius: var(--r-tile);
-    background: #fff;
-    box-shadow: var(--shadow-card);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
     font: inherit;
     color: inherit;
     text-align: left;
     cursor: pointer;
   }
-  .crew-row:focus-within { border-color: var(--forest-300); }
-  .crew-row:hover { border-color: var(--forest-200); }
-  .crew-row:active { background: var(--forest-50); }
+  .crew-row:focus-within { border-color: var(--card-line-hi); }
+  .crew-row:hover { border-color: var(--card-line-hi); }
+  .crew-row:active { background: var(--card-bg-hi); }
   .crew-row:disabled { cursor: default; opacity: .7; }
   .crew-row .swatch { width: 22px; height: 22px; }
   .crew-av {
@@ -774,10 +823,10 @@
   }
   .crew-main { flex: 1; min-width: 0; }
   .crew-nm {
-    display: block; font: 600 15px var(--font-body); color: var(--forest-800);
+    display: block; font: 600 15px var(--font-body); color: var(--card-ink);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .crew-sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--slate-400); }
+  .crew-sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--card-ink-faint); }
   .crew-row .chev svg { width: 18px; height: 18px; }
 
   /* Person sheet: photo, name, gender. */
@@ -790,15 +839,15 @@
     color: var(--white); font: 700 24px var(--font-head);
   }
   .crew-tag { flex: none; padding: 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em;
-    text-transform: uppercase; color: var(--forest-500); }
+    text-transform: uppercase; color: var(--chip-ink); }
   .crew-x {
     flex: none;
     width: 34px;
     height: 34px;
     border: 0;
     border-radius: 50%;
-    background: var(--slate-100);
-    color: var(--slate-500);
+    background: var(--card-bg-hi);
+    color: var(--card-ink-soft);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -816,7 +865,7 @@
     font: 700 14px var(--font-body);
     cursor: pointer;
   }
-  .te-msg { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--terra-600); }
+  .te-msg { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--ink-err); }
   .te-msg:empty { display: none; }
   /* Both layers sit behind the whole Trail screen, not inside the header, so the photo
      runs on past the Route card and dissolves instead of stopping at an edge. */
@@ -1285,10 +1334,12 @@
     width: 100%;
     margin-top: 28px;
     padding: 14px;
-    border: 1.5px solid rgba(191,75,40,.35);
+    border: 1.5px solid var(--card-line);
     border-radius: var(--r-pill);
-    background: #fff;
-    color: var(--terra-600);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    color: var(--card-err);
     font: 700 15px var(--font-body);
     cursor: pointer;
   }
@@ -1298,14 +1349,18 @@
     margin-bottom: 16px;
     padding: 12px 14px;
     border-radius: var(--r-tile);
-    background: var(--slate-100);
-    color: var(--slate-600);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    color: var(--card-ink-soft);
     font-size: 14px;
     font-weight: 600;
   }
   .te-ended[hidden] { display: none; }
-  .live.is-ended { color: var(--slate-400); }
-  .live.is-ended .live-dot { background: var(--slate-300); }
+  .live.is-ended { color: var(--card-ink-faint); background: rgba(255,255,255,.12);
+    box-shadow: inset 0 0 0 1px var(--card-line); }
+  .live.is-ended .live-dot { background: var(--card-ink-faint); }
   .live.is-ended .live-dot::after { display: none; }
   .tl-pin { flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--forest-50); color: var(--forest-500); }
   .tl-pin svg { width: 15px; height: 15px; }
@@ -1586,6 +1641,7 @@
     box-shadow: inset 0 0 0 1px var(--glass-16);
     color: var(--white);
     font: 600 15px var(--font-body);
+    color-scheme: dark;
   }
   .fld-i:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--forest-300); }
   .loc-row { display: flex; gap: 8px; }
@@ -6077,9 +6133,8 @@
       "--mist":"rgba(255,255,255,.75)", "--mist-a":".9", "--topo":"#ffffff", "--topo-a":".13",
       "--r-far":"#b7bfd6", "--r-mid":"#8a8aa8", "--r-near":"#3f4f48", "--road":"rgba(255,255,255,.35)",
       "--beam-a":".4", "--car-body":"#f3eaf4", "--car-ink":"#3a2f50", "--car-glass":"#b9a6c4",
-      "--ink":"#fdf1e7", "--ink-brand":"#fdf1e7", "--ink-soft":"#4a3550", "--ink-link":"#4a3550",
-      "--ink-faint":"#6b5570", "--nt-color":"#4a3550", "--nt-border":"rgba(74,53,80,.35)",
-      "--nt-bg":"rgba(255,255,255,.40)", "--nt-ico":"rgba(255,255,255,.55)", "--page-bg":"#f7c89c"
+      "--card-bg":"rgba(255,255,255,.34)", "--card-bg-hi":"rgba(255,255,255,.46)", "--card-line":"rgba(255,255,255,.65)", "--card-line-hi":"rgba(255,255,255,.9)", "--card-ink":"#14241f", "--card-ink-soft":"rgba(20,36,31,.86)", "--card-ink-faint":"rgba(20,36,31,.55)", "--card-err":"#8f2d13", "--card-scheme":"light", "--chip-bg":"rgba(16,185,129,.20)", "--chip-line":"rgba(10,100,72,.4)", "--chip-ink":"#07543d", "--card-shadow":"0 14px 34px -14px rgba(20,10,30,.55)", "--ink-err":"#ffb199", "--ink":"#fdf1e7", "--ink-brand":"#fdf1e7", "--ink-soft":"#4a3550", "--ink-link":"#4a3550",
+      "--ink-faint":"#6b5570", "--page-bg":"#f7c89c"
     },
     day: {
       "--sky-top":"#9ccfe0", "--sky-mid":"#cfe8e6", "--sky-low":"#e8f4ee", "--sky-foot":"#f2f8f5",
@@ -6089,9 +6144,8 @@
       "--mist":"rgba(255,255,255,.6)", "--mist-a":"0", "--topo":"#143d29", "--topo-a":".07",
       "--r-far":"#c5e2d3", "--r-mid":"#93ccae", "--r-near":"#4f9a77", "--road":"rgba(255,255,255,.55)",
       "--beam-a":"0", "--car-body":"#ffffff", "--car-ink":"#235c42", "--car-glass":"#9fc4b2",
-      "--ink":"#0f2f1f", "--ink-brand":"#143d29", "--ink-soft":"#64748b", "--ink-link":"#2d6a4f",
-      "--ink-faint":"#94a3b8", "--nt-color":"#1b4332", "--nt-border":"#c5e2d3",
-      "--nt-bg":"rgba(255,255,255,.6)", "--nt-ico":"#e1f0e8", "--page-bg":"#f2f8f5"
+      "--card-bg":"rgba(255,255,255,.52)", "--card-bg-hi":"rgba(255,255,255,.66)", "--card-line":"rgba(255,255,255,.65)", "--card-line-hi":"rgba(255,255,255,.9)", "--card-ink":"#14241f", "--card-ink-soft":"rgba(20,36,31,.86)", "--card-ink-faint":"rgba(20,36,31,.55)", "--card-err":"#8f2d13", "--card-scheme":"light", "--chip-bg":"rgba(16,185,129,.20)", "--chip-line":"rgba(10,100,72,.4)", "--chip-ink":"#07543d", "--card-shadow":"0 14px 34px -14px rgba(20,10,30,.55)", "--ink-err":"#bf4b28", "--ink":"#0f2f1f", "--ink-brand":"#143d29", "--ink-soft":"#64748b", "--ink-link":"#2d6a4f",
+      "--ink-faint":"#94a3b8", "--page-bg":"#f2f8f5"
     },
     dusk: {
       "--sky-top":"#27456b", "--sky-mid":"#8a5a74", "--sky-low":"#d9693f", "--sky-foot":"#f0a95e",
@@ -6101,9 +6155,8 @@
       "--mist":"rgba(255,220,190,.5)", "--mist-a":".35", "--topo":"#ffe0c4", "--topo-a":".12",
       "--r-far":"#8f8a97", "--r-mid":"#4e5a52", "--r-near":"#2c3e35", "--road":"rgba(255,220,180,.35)",
       "--beam-a":".85", "--car-body":"#f6f1ec", "--car-ink":"#2b2b33", "--car-glass":"#b6a9ae",
-      "--ink":"#fff1e4", "--ink-brand":"#fff1e4", "--ink-soft":"#3b2630", "--ink-link":"#3b2630",
-      "--ink-faint":"#5c4049", "--nt-color":"#3b2630", "--nt-border":"rgba(59,38,48,.35)",
-      "--nt-bg":"rgba(255,255,255,.35)", "--nt-ico":"rgba(255,255,255,.5)", "--page-bg":"#f0a95e"
+      "--card-bg":"rgba(255,255,255,.40)", "--card-bg-hi":"rgba(255,255,255,.52)", "--card-line":"rgba(255,255,255,.65)", "--card-line-hi":"rgba(255,255,255,.9)", "--card-ink":"#14241f", "--card-ink-soft":"rgba(20,36,31,.86)", "--card-ink-faint":"rgba(20,36,31,.55)", "--card-err":"#8f2d13", "--card-scheme":"light", "--chip-bg":"rgba(16,185,129,.20)", "--chip-line":"rgba(10,100,72,.4)", "--chip-ink":"#07543d", "--card-shadow":"0 14px 34px -14px rgba(20,10,30,.55)", "--ink-err":"#ffc4ad", "--ink":"#fff1e4", "--ink-brand":"#fff1e4", "--ink-soft":"#3b2630", "--ink-link":"#3b2630",
+      "--ink-faint":"#5c4049", "--page-bg":"#f0a95e"
     },
     night: {
       "--sky-top":"#040a12", "--sky-mid":"#0a1620", "--sky-low":"#0f2028", "--sky-foot":"#13282a",
@@ -6114,9 +6167,8 @@
       "--mist":"rgba(140,180,200,.25)", "--mist-a":".4", "--topo":"#86cfaa", "--topo-a":".10",
       "--r-far":"#24413a", "--r-mid":"#1a3029", "--r-near":"#10201b", "--road":"rgba(180,220,235,.22)",
       "--beam-a":"1", "--car-body":"#dfeaf2", "--car-ink":"#060f14", "--car-glass":"#51707f",
-      "--ink":"#eaf4ee", "--ink-brand":"#eaf4ee", "--ink-soft":"#a9c6b7", "--ink-link":"#86cfaa",
-      "--ink-faint":"#7e9c8c", "--nt-color":"#a9c6b7", "--nt-border":"rgba(169,198,183,.3)",
-      "--nt-bg":"rgba(255,255,255,.06)", "--nt-ico":"rgba(255,255,255,.1)", "--page-bg":"#040a12"
+      "--card-bg":"rgba(255,255,255,.26)", "--card-bg-hi":"rgba(255,255,255,.36)", "--card-line":"rgba(255,255,255,.42)", "--card-line-hi":"rgba(255,255,255,.65)", "--card-ink":"#ffffff", "--card-ink-soft":"rgba(255,255,255,.82)", "--card-ink-faint":"rgba(255,255,255,.60)", "--card-err":"#ffb199", "--card-scheme":"dark", "--chip-bg":"rgba(16,185,129,.22)", "--chip-line":"rgba(110,231,183,.45)", "--chip-ink":"#8ff0c4", "--card-shadow":"0 14px 34px -14px rgba(0,0,0,.6)", "--ink-err":"#f3a58c", "--ink":"#eaf4ee", "--ink-brand":"#eaf4ee", "--ink-soft":"#a9c6b7", "--ink-link":"#86cfaa",
+      "--ink-faint":"#7e9c8c", "--page-bg":"#040a12"
     }
   };
   var moodKey = "day";
