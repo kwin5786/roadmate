@@ -66,6 +66,10 @@
     --shadow-card: 0 8px 24px -6px rgba(12,38,24,.08), 0 2px 6px -2px rgba(12,38,24,.04);
     --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 
+    /* How far the Trail's cover photo bleeds down the page before it has dissolved
+       completely into the background. One number; the fade follows it. */
+    --hero-h: 460px;
+
     --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-head: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
@@ -477,19 +481,32 @@
   body.is-trip .app { padding: 0; }
   body.is-trip .brand { display: none; }
 
-  #screen-trail { height: 100vh; height: 100dvh; min-height: 0; }
+  #screen-trail { position: relative; height: 100vh; height: 100dvh; min-height: 0; }
 
   /* Compact trail header (Session F): photo behind the name, day tabs and progress. */
+  /* The header carries no background of its own any more: it is positioned, so its
+     background would paint over the photo behind it. The green base below does that job. */
   .trail-head {
     position: relative;
     flex: none;
     display: flex;
     flex-direction: column;
-    padding: max(6px, env(safe-area-inset-top)) 12px 12px;
-    overflow: hidden;
+    padding: max(6px, env(safe-area-inset-top)) 12px 16px;
+  }
+
+  /* Plain green with the dot grid, under the photo: what shows when a trip has no cover,
+     and what the photo fades back into when it does. */
+  #screen-trail::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--hero-h);
     background-color: var(--forest-600);
     background-image: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
     background-size: 16px 16px;
+    pointer-events: none;
   }
 
   /* Top-left icon row: Home, Edit trip, Switch person. Rare actions, kept away from the
@@ -618,24 +635,45 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 6px 6px 12px;
+    width: 100%;
+    padding: 8px 10px 8px 10px;
     border: 1.5px solid transparent;
     border-radius: var(--r-tile);
     background: #fff;
     box-shadow: var(--shadow-card);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
   .crew-row:focus-within { border-color: var(--forest-300); }
+  .crew-row:hover { border-color: var(--forest-200); }
+  .crew-row:active { background: var(--forest-50); }
+  .crew-row:disabled { cursor: default; opacity: .7; }
   .crew-row .swatch { width: 22px; height: 22px; }
-  .crew-name {
-    flex: 1;
-    min-width: 0;
-    padding: 8px 2px;
-    border: 0;
-    background: transparent;
-    color: var(--forest-800);
-    font: 600 15px var(--font-body);
+  .crew-av {
+    width: 34px; height: 34px; flex: none; border-radius: 50%;
+    display: grid; place-items: center; overflow: hidden;
+    color: var(--white); font: 700 14px var(--font-body);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
   }
-  .crew-name:focus { outline: 0; }
+  .crew-main { flex: 1; min-width: 0; }
+  .crew-nm {
+    display: block; font: 600 15px var(--font-body); color: var(--forest-800);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .crew-sub { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; color: var(--slate-400); }
+  .crew-row .chev svg { width: 18px; height: 18px; }
+
+  /* Person sheet: photo, name, gender. */
+  .pp-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .pp-prev {
+    width: 68px; height: 68px; flex: none; border-radius: 50%; overflow: hidden;
+    display: grid; place-items: center;
+    background: var(--glass-10);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+    color: var(--white); font: 700 24px var(--font-head);
+  }
   .crew-tag { flex: none; padding: 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em;
     text-transform: uppercase; color: var(--forest-500); }
   .crew-x {
@@ -665,19 +703,35 @@
   }
   .te-msg { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--terra-600); }
   .te-msg:empty { display: none; }
-  .trail-photo {
+  /* Both layers sit behind the whole Trail screen, not inside the header, so the photo
+     runs on past the Route card and dissolves instead of stopping at an edge. */
+  .trail-photo, .trail-fade {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--hero-h);
+    pointer-events: none;
+  }
+  .trail-photo {
     background-size: cover;
     background-position: center;
     opacity: 0;
   }
   .trail-photo.is-loaded { opacity: 1; }
-  /* Darkens the photo top and bottom so white text and the icon row read on any picture. */
+  /* Dark enough at the very top for the white icons and name, clear through the middle,
+     then a long ramp that ends on the page colour exactly — so the photo dissolves and
+     never stops at a line. */
   .trail-fade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(8,28,18,.55) 0%, rgba(8,28,18,.12) 32%, rgba(8,28,18,.35) 62%, var(--forest-800) 100%);
+    background: linear-gradient(180deg,
+      rgba(8,28,18,.55) 0%,
+      rgba(8,28,18,.14) 16%,
+      rgba(8,28,18,.10) 34%,
+      rgba(8,28,18,.22) 52%,
+      rgba(8,28,18,.46) 68%,
+      rgba(8,28,18,.72) 82%,
+      rgba(8,28,18,.92) 93%,
+      var(--forest-800) 100%);
   }
   .trail-head-inner { position: relative; text-align: center; }
   .trail-eyebrow {
@@ -800,10 +854,16 @@
   }
   .av-stack .av:first-child { margin-left: 0; }
   .av-stack.is-muted .av { filter: grayscale(1); opacity: .45; }
+  /* A person's photo fills their avatar; without one the coloured initial stands. */
+  .av img, .swatch img, .crew-av img, .pp-prev img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+  }
 
   .route-card {
+    position: relative;
+    z-index: 1;
     flex: none;
-    margin: 10px 12px 0;
+    margin: 12px 12px 0;
     padding: 10px 12px 9px;
     border-radius: 16px;
     background: var(--white);
@@ -853,6 +913,8 @@
   .rt-label { font-family: var(--font-head); font-size: 9px; font-weight: 600; fill: var(--slate-500); }
 
   .tl {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -1389,6 +1451,8 @@
   }
   .loc-btn svg { width: 17px; height: 17px; }
   .loc-btn:disabled { opacity: .6; cursor: default; }
+  /* display:inline-flex above beats the browser's own [hidden] rule (canon §16). */
+  .loc-btn[hidden] { display: none; }
 
   /* ---------- Stop photos (Session F, Step 5) ---------- */
   .tl-photos { display: flex; gap: 6px; margin: 8px 0 0 42px; }
@@ -1862,9 +1926,9 @@
 
   <!-- 4. Trail -->
   <section class="screen" id="screen-trail" aria-labelledby="trail-title">
+    <div class="trail-photo" id="trail-photo" aria-hidden="true"></div>
+    <div class="trail-fade" aria-hidden="true"></div>
     <div class="trail-head">
-      <div class="trail-photo" id="trail-photo" aria-hidden="true"></div>
-      <div class="trail-fade" aria-hidden="true"></div>
       <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div></div>
       <div class="trail-head-inner">
         <h1 class="trail-title" id="trail-title"></h1>
@@ -2034,6 +2098,39 @@
     </div>
   </div>
 
+
+  <div class="sheet" id="person-sheet" hidden>
+    <div class="sheet-scrim" id="person-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="person-sheet-title">
+      <div class="sheet-head">
+        <span class="sheet-title" id="person-sheet-title">Person</span>
+        <button class="sheet-x" type="button" id="person-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="fld"><span class="fld-l">Photo <i>optional</i></span>
+          <div class="pp-box">
+            <span class="pp-prev" id="pp-prev" aria-hidden="true"></span>
+            <button class="loc-btn" type="button" id="pp-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.8-2.5h6.4L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="pp-btn-label">Add photo</span></button>
+            <button class="loc-btn" type="button" id="pp-clear" hidden>Remove photo</button>
+          </div>
+          <div class="sheet-msg" id="pp-msg" role="status"></div>
+          <input type="file" id="pp-file" accept="image/*" hidden>
+        </div>
+        <label class="fld"><span class="fld-l">Name</span>
+          <input class="fld-i" type="text" id="person-name" maxlength="30"></label>
+        <div class="fld"><span class="fld-l">Gender <i>optional</i></span>
+          <div class="chips" id="person-gender"></div></div>
+        <div class="sheet-msg" id="person-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="person-ok" style="margin-top:0">Done</button>
+        <button class="btn-danger" type="button" id="person-remove" hidden>Remove this person</button>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet" id="pack-sheet" hidden>
     <div class="sheet-scrim" id="pack-scrim"></div>
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pack-sheet-title">
@@ -2146,6 +2243,7 @@
     deleteArmed = false;
     expDeleteArmed = false;
     packDeleteArmed = false;
+    personRemoveArmed = false;
   }
 
   function show(name) {
@@ -2354,7 +2452,7 @@
     if (!saved) { openWho(); return; }
     // Re-check the stored member against this trip so renames and deletions are picked up.
     db.from("members")
-      .select("id, name, colour")
+      .select("id, name, colour, photo_url, gender")
       .eq("id", saved.id)
       .eq("trip_id", state.trip.id)
       .limit(1)
@@ -2362,7 +2460,7 @@
         if (res.error) { openWho(); return; }
         var row = (res.data || [])[0];
         if (!row) { storeDel(MEMBER_KEY); openWho(); return; }
-        state.member = { id: row.id, name: row.name, colour: row.colour };
+        state.member = { id: row.id, name: row.name, colour: row.colour, photo_url: row.photo_url, gender: row.gender };
         storeSet(MEMBER_KEY, JSON.stringify(state.member));
         showDone();
       }, function () { openWho(); });
@@ -2374,7 +2472,7 @@
     people.innerHTML = '<div class="state" style="width:100%">Loading the crew…</div>';
     show("who");
     db.from("members")
-      .select("id, name, colour")
+      .select("id, name, colour, photo_url, gender")
       .eq("trip_id", state.trip.id)
       .order("name", { ascending: true })
       .then(function (res) {
@@ -2391,7 +2489,8 @@
         }
         people.innerHTML = state.members.map(function (m, i) {
           return '<button class="person" type="button" data-index="' + i + '">' +
-            '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true"></span>' +
+            '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true">' +
+            (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="">' : '') + '</span>' +
             esc(m.name) + '</button>';
         }).join("");
       }, function () {
@@ -2403,7 +2502,7 @@
     var pill = e.target.closest(".person");
     if (!pill) return;
     var m = state.members[+pill.getAttribute("data-index")];
-    state.member = { id: m.id, name: m.name, colour: m.colour };
+    state.member = { id: m.id, name: m.name, colour: m.colour, photo_url: m.photo_url, gender: m.gender };
     storeSet(MEMBER_KEY, JSON.stringify(state.member));
     showDone();
   });
@@ -2414,7 +2513,8 @@
     $("done-trip").textContent = state.trip.name;
     var member = $("done-member");
     member.innerHTML = (m.colour
-      ? '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true"></span>'
+      ? '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true">' +
+        (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="">' : '') + '</span>'
       : '') + esc(m.name);
     show("done");
   }
@@ -2536,10 +2636,17 @@
     return PEOPLE[key] ? "var(--p-" + key + ")" : "var(--slate-400)";
   }
 
+  function initialOf(name) {
+    return (Array.from(String(name || "?").trim())[0] || "?").toUpperCase();
+  }
+
+  // A person with a photo shows it; everyone else keeps their coloured initial.
   function avatarHtml(m, extraClass) {
-    var initial = Array.from(String(m.name || "?").trim())[0] || "?";
+    var inner = m.photo_url
+      ? '<img src="' + esc(m.photo_url) + '" alt="">'
+      : esc(initialOf(m.name));
     return '<span class="av' + (extraClass || "") + '" style="background:' + memberVar(m.colour) + '"' +
-      ' data-member="' + esc(m.id) + '" title="' + esc(m.name) + '">' + esc(initial.toUpperCase()) + '</span>';
+      ' data-member="' + esc(m.id) + '" title="' + esc(m.name) + '">' + inner + '</span>';
   }
 
   function whoHtml(s) {
@@ -2670,7 +2777,7 @@
     var token = ++T.loadToken;
     var tripId = state.trip.id;
     Promise.all([
-      db.from("members").select("id, name, colour").eq("trip_id", tripId).order("name", { ascending: true }),
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true }),
       db.from("stops")
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, maps_link, note")
         .eq("trip_id", tripId)
@@ -3632,7 +3739,7 @@
       if (!state.trip || document.hidden) return;
       var tripId = state.trip.id;
       Promise.resolve(
-        db.from("members").select("id, name, colour").eq("trip_id", tripId).order("name", { ascending: true })
+        db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true })
       ).then(function (r) {
         if (r.error || !state.trip || String(state.trip.id) !== String(tripId)) return;
         T.members = r.data || [];
@@ -3713,7 +3820,7 @@
     if (T.members.length) { loadExpenses(); return; }
     var token = ++spendToken;
     Promise.resolve(
-      db.from("members").select("id, name, colour").eq("trip_id", state.trip.id).order("name", { ascending: true })
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", state.trip.id).order("name", { ascending: true })
     ).then(function (r) {
       if (token !== spendToken) return;
       if (r.error) { spendError(); return; }
@@ -3992,7 +4099,7 @@
     if (T.members.length) { loadPacking(); return; }
     var token = ++packToken;
     Promise.resolve(
-      db.from("members").select("id, name, colour").eq("trip_id", state.trip.id).order("name", { ascending: true })
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", state.trip.id).order("name", { ascending: true })
     ).then(function (r) {
       if (token !== packToken) return;
       if (r.error) { packError(); return; }
@@ -4270,7 +4377,7 @@
     var token = ++sumToken;
     var tripId = state.trip.id;
     Promise.all([
-      db.from("members").select("id, name, colour").eq("trip_id", tripId).order("name", { ascending: true }),
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true }),
       db.from("stops")
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, note")
         .eq("trip_id", tripId)
@@ -4456,19 +4563,21 @@
     return COLOUR_ORDER[te.crew.length % COLOUR_ORDER.length];
   }
 
+  // Each person is a row you tap to open their details (photo, name, gender, remove).
   function renderCrew() {
     var me = state.member ? String(state.member.id) : "";
     $("te-crew").innerHTML = te.crew.map(function (p, i) {
       var isMe = te.mode === "edit" && p.id != null && String(p.id) === me;
-      return '<div class="crew-row">' +
-        '<span class="swatch" style="background:' + colourOf(p.colour) + '" aria-hidden="true"></span>' +
-        '<input class="crew-name" type="text" maxlength="30" data-crew="' + i + '" value="' + esc(p.name) + '"' +
-          ' aria-label="Name of person ' + (i + 1) + '">' +
+      var url = p.photoPreview || p.photo_url;
+      var sub = [p.gender ? genderLabel(p.gender) : "", p.id == null ? "Not saved yet" : ""].filter(Boolean).join(" · ");
+      return '<button class="crew-row" type="button" data-crew="' + i + '" aria-label="Edit ' + esc(p.name) + '">' +
+        '<span class="crew-av" style="background:' + colourOf(p.colour) + '" aria-hidden="true">' +
+          (url ? '<img src="' + esc(url) + '" alt="">' : esc(initialOf(p.name))) + '</span>' +
+        '<span class="crew-main"><span class="crew-nm">' + esc(p.name) + '</span>' +
+          (sub ? '<span class="crew-sub">' + esc(sub) + '</span>' : '') + '</span>' +
         (isMe ? '<span class="crew-tag">You</span>' : '') +
-        (p.id == null
-          ? '<button class="crew-x" type="button" data-crew-x="' + i + '" aria-label="Remove ' + esc(p.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-          : '') +
-        '</div>';
+        '<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>' +
+      '</button>';
     }).join("");
     $("te-person").placeholder = te.crew.length ? "Add a name" : "Your name first";
   }
@@ -4480,7 +4589,8 @@
     if (!name) return false;
     var clash = te.crew.some(function (p) { return p.name.trim().toLowerCase() === name.toLowerCase(); });
     if (clash) { msg.textContent = name + " is already on the list"; return false; }
-    te.crew.push({ id: null, name: name, colour: nextColour(), original: null });
+    te.crew.push({ id: null, name: name, colour: nextColour(), original: null, originalGender: null,
+      photo_url: null, gender: null, photoBlob: null, photoPreview: null });
     msg.textContent = "";
     $("te-person").value = "";
     renderCrew();
@@ -4542,7 +4652,8 @@
     // Back returns to whichever trip screen the icon was tapped on.
     te.backTo = current ? current.id.replace("screen-", "") : "trail";
     te.crew = T.members.map(function (m) {
-      return { id: m.id, name: m.name, colour: m.colour, original: m.name };
+      return { id: m.id, name: m.name, colour: m.colour, original: m.name, originalGender: m.gender || null,
+        photo_url: m.photo_url || null, gender: m.gender || null, photoBlob: null, photoPreview: null };
     });
     te.coverUrl = t.cover_url || null;
     resetTripForm();
@@ -4770,16 +4881,9 @@
     if (e.key === "Enter") { e.preventDefault(); addPerson(this.value); }
   });
 
-  // Names are edited in place; no re-render, so the cursor stays where it is.
-  $("te-crew").addEventListener("input", function (e) {
-    var el = e.target.closest("[data-crew]");
-    if (el) te.crew[+el.getAttribute("data-crew")].name = el.value;
-  });
   $("te-crew").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-crew-x]");
-    if (!b) return;
-    te.crew.splice(+b.getAttribute("data-crew-x"), 1);
-    renderCrew();
+    var b = e.target.closest("[data-crew]");
+    if (b && !b.disabled) openPersonSheet(+b.getAttribute("data-crew"));
   });
 
   $("te-save").addEventListener("click", function () {
@@ -4797,7 +4901,8 @@
     if (start && end && end < start) { msg.textContent = "The end date is before the start date"; return; }
     if (!/^\d{4}$/.test(pin)) { msg.textContent = "The PIN needs 4 digits"; return; }
     var crew = te.crew.map(function (p) {
-      return { id: p.id, name: String(p.name || "").trim(), colour: p.colour, original: p.original };
+      return { id: p.id, name: String(p.name || "").trim(), colour: p.colour, original: p.original,
+        originalGender: p.originalGender, gender: p.gender || null, photoBlob: p.photoBlob };
     });
     if (!crew.length) { msg.textContent = "Add at least one person"; return; }
     if (crew.some(function (p) { return !p.name; })) { msg.textContent = "Every person needs a name"; return; }
@@ -4822,21 +4927,34 @@
       msg.textContent = prefix + why;
     }
 
-    // Writes renames and new people for an existing trip. Resolves true, or the failing response.
+    // Writes changed names and genders, and adds new people, for an existing trip.
+    // A photo picked for someone who did not exist yet is uploaded once they do.
+    // Resolves true, or the failing response.
     function saveCrew(tripId) {
-      var renames = crew.filter(function (p) { return p.id != null && p.name !== p.original; });
+      var edits = crew.filter(function (p) {
+        return p.id != null && (p.name !== p.original || p.gender !== p.originalGender);
+      });
       var adds = crew.filter(function (p) { return p.id == null; });
-      return Promise.all(renames.map(function (p) {
-        return Promise.resolve(db.from("members").update({ name: p.name }).eq("id", p.id));
+      return Promise.all(edits.map(function (p) {
+        return Promise.resolve(db.from("members").update({ name: p.name, gender: p.gender }).eq("id", p.id));
       })).then(function (results) {
         var bad = results.filter(function (r) { return r.error; })[0];
         if (bad) return bad;
         if (!adds.length) return true;
         return Promise.resolve(
           db.from("members").insert(adds.map(function (p) {
-            return { trip_id: tripId, name: p.name, colour: p.colour };
+            return { trip_id: tripId, name: p.name, colour: p.colour, gender: p.gender };
           })).select()
-        ).then(function (r) { return r.error ? r : true; });
+        ).then(function (r) {
+          if (r.error) return r;
+          // Names are unique on this screen, so each held photo finds its new row by name.
+          var waiting = adds.filter(function (p) { return p.photoBlob; });
+          if (!waiting.length) return true;
+          return Promise.all(waiting.map(function (p) {
+            var row = (r.data || []).filter(function (x) { return x.name === p.name; })[0];
+            return row ? uploadPersonPhoto(row.id, tripId, p.photoBlob).catch(function () {}) : null;
+          })).then(function () { return true; });
+        });
       });
     }
 
@@ -4889,6 +5007,291 @@
         if (state.member) openTrail(); else openWho();
       });
     }, function (err) { fail("Couldn't save: ", { error: err }); });
+  });
+
+  /* -- A person: photo, name, gender, and removing them -- */
+  // Only these three details are kept about anyone. The photo is stored in the same
+  // bucket as the trip's other pictures; the colour stays the fallback avatar.
+  var GENDERS = [{ k: "man", label: "Man" }, { k: "woman", label: "Woman" }, { k: "other", label: "Other" }];
+  var ps = { idx: -1, gender: null, busy: false };
+  var personRemoveArmed = false;
+
+  function genderLabel(k) {
+    var g = GENDERS.filter(function (x) { return x.k === String(k); })[0];
+    return g ? g.label : "";
+  }
+
+  function personAt() { return te.crew[ps.idx] || null; }
+
+  // Shrunk, uploaded, pointed at, old file removed — the same shape as the cover photo.
+  function uploadPersonPhoto(memberId, tripId, blob) {
+    var bucket = db.storage.from(PHOTO_BUCKET);
+    var path = String(tripId) + "/people/" + String(memberId) + "-" + Date.now() + ".jpg";
+    return Promise.resolve(bucket.upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false }))
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var url = bucket.getPublicUrl(path).data.publicUrl;
+        return Promise.resolve(db.from("members").update({ photo_url: url }).eq("id", memberId).select())
+          .then(function (r2) {
+            if (r2.error || !r2.data || !r2.data.length) {
+              Promise.resolve(bucket.remove([path])).catch(function () {});
+              throw (r2.error || new Error("the person wasn't updated"));
+            }
+            return url;
+          });
+      });
+  }
+
+  function renderGenderChips() {
+    $("person-gender").innerHTML = GENDERS.map(function (g) {
+      var on = ps.gender === g.k;
+      return '<button class="chip' + (on ? ' is-on' : '') + '" type="button" data-gender="' + g.k + '" aria-pressed="' + on + '">' +
+        esc(g.label) + '</button>';
+    }).join("");
+  }
+
+  $("person-gender").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-gender]");
+    if (!b) return;
+    var k = b.getAttribute("data-gender");
+    ps.gender = ps.gender === k ? null : k;   // tapping the lit chip clears it again
+    renderGenderChips();
+  });
+
+  function renderPersonPhoto() {
+    var p = personAt();
+    var prev = $("pp-prev");
+    if (!p) { prev.innerHTML = ""; return; }
+    var url = p.photoPreview || p.photo_url;
+    prev.style.background = url ? "transparent" : colourOf(p.colour);
+    prev.innerHTML = url ? '<img src="' + esc(url) + '" alt="">' : esc(initialOf(p.name));
+    $("pp-btn-label").textContent = url ? "Change photo" : "Add photo";
+    $("pp-clear").hidden = !url;
+  }
+
+  function openPersonSheet(i) {
+    var p = te.crew[i];
+    if (!p) return;
+    ps.idx = i;
+    ps.gender = p.gender || null;
+    ps.busy = false;
+    personRemoveArmed = false;
+    $("person-sheet-title").textContent = p.id == null ? "New person" : p.name;
+    $("person-name").value = p.name;
+    $("person-msg").textContent = "";
+    $("pp-msg").textContent = "";
+    $("pp-btn").disabled = false;
+    renderGenderChips();
+    renderPersonPhoto();
+    var rm = $("person-remove");
+    rm.textContent = p.id == null ? "Take off the list" : "Remove this person";
+    rm.classList.remove("is-armed");
+    rm.disabled = false;
+    // Not yourself, and never the last person on the trip.
+    var isMe = p.id != null && state.member && String(p.id) === String(state.member.id);
+    rm.hidden = isEnded() || isMe || te.crew.length < 2;
+    $("person-sheet").hidden = false;
+  }
+
+  function closePersonSheet() {
+    if (ps.busy) return;
+    $("person-sheet").hidden = true;
+    personRemoveArmed = false;
+  }
+  $("person-cancel").addEventListener("click", closePersonSheet);
+  $("person-scrim").addEventListener("click", closePersonSheet);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("person-sheet").hidden) closePersonSheet();
+  });
+
+  $("pp-btn").addEventListener("click", function () { if (!ps.busy) $("pp-file").click(); });
+
+  $("pp-file").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = "";
+    var p = personAt();
+    if (!file || !p) return;
+    var btn = $("pp-btn"), msg = $("pp-msg");
+    ps.busy = true;
+    btn.disabled = true;
+    msg.classList.remove("is-error");
+    msg.textContent = "Preparing photo…";
+    // A face in an avatar never needs more than the tile size.
+    shrinkPhoto(file, THUMB_SIDE, PHOTO_QUALITY).then(function (blob) {
+      if (p.id == null) {
+        // No row to attach it to yet: hold it until the trip (or the person) is saved.
+        if (p.photoPreview) URL.revokeObjectURL(p.photoPreview);
+        p.photoBlob = blob;
+        p.photoPreview = URL.createObjectURL(blob);
+        renderPersonPhoto();
+        renderCrew();
+        msg.textContent = "";
+        return;
+      }
+      msg.textContent = "Uploading…";
+      var old = p.photo_url;
+      return uploadPersonPhoto(p.id, state.trip.id, blob).then(function (url) {
+        p.photo_url = url;
+        var oldPath = photoPath(old);
+        if (oldPath) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([oldPath])).catch(function () {});
+        applyMemberChange(p.id, { photo_url: url });
+        renderPersonPhoto();
+        renderCrew();
+        msg.textContent = "Photo updated";
+      });
+    }).catch(function (err) {
+      msg.classList.add("is-error");
+      msg.textContent = "Couldn't use that photo: " + ((err && err.message) || "check your connection.");
+    }).then(function () {
+      ps.busy = false;
+      $("pp-btn").disabled = false;
+    });
+  });
+
+  $("pp-clear").addEventListener("click", function () {
+    var p = personAt();
+    if (!p || ps.busy) return;
+    var msg = $("pp-msg");
+    msg.classList.remove("is-error");
+    if (p.id == null) {
+      if (p.photoPreview) URL.revokeObjectURL(p.photoPreview);
+      p.photoBlob = null;
+      p.photoPreview = null;
+      renderPersonPhoto();
+      renderCrew();
+      return;
+    }
+    var old = p.photo_url;
+    ps.busy = true;
+    msg.textContent = "Removing…";
+    Promise.resolve(db.from("members").update({ photo_url: null }).eq("id", p.id).select()).then(function (r) {
+      ps.busy = false;
+      if (r.error || !r.data || !r.data.length) {
+        msg.classList.add("is-error");
+        msg.textContent = "Couldn't remove the photo.";
+        return;
+      }
+      p.photo_url = null;
+      var oldPath = photoPath(old);
+      if (oldPath) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([oldPath])).catch(function () {});
+      applyMemberChange(p.id, { photo_url: null });
+      renderPersonPhoto();
+      renderCrew();
+      msg.textContent = "";
+    }, function () {
+      ps.busy = false;
+      msg.classList.add("is-error");
+      msg.textContent = "Couldn't remove the photo.";
+    });
+  });
+
+  // Keeps the name and photo the rest of the app is showing in step with a change here.
+  function applyMemberChange(id, fields) {
+    T.members.forEach(function (m) { if (String(m.id) === String(id)) Object.assign(m, fields); });
+    state.members.forEach(function (m) { if (String(m.id) === String(id)) Object.assign(m, fields); });
+    if (state.member && String(state.member.id) === String(id)) {
+      Object.assign(state.member, fields);
+      storeSet(MEMBER_KEY, JSON.stringify(state.member));
+    }
+  }
+
+  // Name and gender are held here and written by the screen's own save, like the trip's
+  // own fields. The photo is already saved by the time this runs.
+  $("person-ok").addEventListener("click", function () {
+    var p = personAt();
+    if (!p || ps.busy) return;
+    var name = $("person-name").value.trim();
+    var msg = $("person-msg");
+    if (!name) { msg.textContent = "Give them a name"; return; }
+    var clash = te.crew.some(function (x, i) {
+      return i !== ps.idx && x.name.trim().toLowerCase() === name.toLowerCase();
+    });
+    if (clash) { msg.textContent = "Someone else is already called " + name; return; }
+    p.name = name;
+    p.gender = ps.gender;
+    closePersonSheet();
+    renderCrew();
+  });
+
+  // Removing someone: their check-ins go with them, and the database refuses outright
+  // if they paid for anything (expenses.payer_id is RESTRICT), so say so before trying.
+  $("person-remove").addEventListener("click", function () {
+    var p = personAt();
+    if (!p || ps.busy) return;
+    var btn = $("person-remove"), msg = $("person-msg");
+
+    if (p.id == null) {
+      if (p.photoPreview) URL.revokeObjectURL(p.photoPreview);
+      te.crew.splice(ps.idx, 1);
+      closePersonSheet();
+      renderCrew();
+      return;
+    }
+
+    if (!personRemoveArmed) {
+      ps.busy = true;
+      btn.disabled = true;
+      msg.textContent = "Checking…";
+      Promise.all([
+        Promise.resolve(db.from("expenses").select("id").eq("payer_id", p.id)),
+        Promise.resolve(db.from("checkins").select("stop_id").eq("member_id", p.id))
+      ]).then(function (r) {
+        ps.busy = false;
+        btn.disabled = false;
+        if (r[0].error || r[1].error) { msg.textContent = "Couldn't check. Try again."; return; }
+        var paid = (r[0].data || []).length, visits = (r[1].data || []).length;
+        if (paid) {
+          msg.textContent = p.name + " paid " + paid + (paid === 1 ? " expense" : " expenses") +
+            ". Change who paid, or delete them in Spend, then remove " + p.name + ".";
+          return;
+        }
+        personRemoveArmed = true;
+        btn.textContent = "Tap again to remove " + p.name;
+        btn.classList.add("is-armed");
+        msg.textContent = visits
+          ? "This also deletes " + visits + (visits === 1 ? " check-in" : " check-ins") + "."
+          : "Nothing else goes with them.";
+      }, function () {
+        ps.busy = false;
+        btn.disabled = false;
+        msg.textContent = "Couldn't check. Try again.";
+      });
+      return;
+    }
+
+    ps.busy = true;
+    btn.disabled = true;
+    var gonePhoto = photoPath(p.photo_url);
+    Promise.resolve(db.from("members").delete().eq("id", p.id).select()).then(function (res) {
+      ps.busy = false;
+      btn.disabled = false;
+      if (res.error) {
+        personRemoveArmed = false;
+        btn.textContent = "Remove this person";
+        btn.classList.remove("is-armed");
+        msg.textContent = "Couldn't remove: " + res.error.message;
+        return;
+      }
+      if (!res.data || !res.data.length) {
+        personRemoveArmed = false;
+        btn.textContent = "Remove this person";
+        btn.classList.remove("is-armed");
+        msg.textContent = "Nothing was removed.";
+        return;
+      }
+      if (gonePhoto) Promise.resolve(db.storage.from(PHOTO_BUCKET).remove([gonePhoto])).catch(function () {});
+      var goneId = String(p.id);
+      te.crew.splice(ps.idx, 1);
+      T.members = T.members.filter(function (m) { return String(m.id) !== goneId; });
+      state.members = state.members.filter(function (m) { return String(m.id) !== goneId; });
+      personRemoveArmed = false;
+      closePersonSheet();
+      renderCrew();
+    }, function (err) {
+      ps.busy = false;
+      btn.disabled = false;
+      msg.textContent = "Couldn't remove: " + ((err && err.message) || "Check your connection.");
+    });
   });
 
   /* -- End trip and Delete trip: PIN-checked by the database (end_trip / delete_trip) -- */
