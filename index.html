@@ -956,9 +956,10 @@
   .pn-item.is-inert { opacity: .4; cursor: not-allowed; user-select: none; }
 
   /* ---------- Spend (dark screen) ---------- */
-  #screen-spend { height: 100vh; height: 100dvh; min-height: 0; }
+  #screen-spend, #screen-pack { height: 100vh; height: 100dvh; min-height: 0; }
   .spend-head { flex: none; padding: max(20px, env(safe-area-inset-top)) 16px 14px; text-align: center; }
-  #screen-spend .trail-title {
+  #screen-spend .trail-title,
+  #screen-pack .trail-title {
     margin: 0 0 6px;
     font-family: var(--font-head);
     font-size: 23px;
@@ -984,6 +985,38 @@
   .spend-amt.is-neg { color: var(--terra-600); }
   .spend-amt.is-zero { color: var(--slate-400); }
   .spend-none { padding: 2px 2px 4px; font-size: 13.5px; font-weight: 600; color: var(--glass-70); }
+
+  /* ---------- Pack (dark screen; reuses every Spend layout class above) ---------- */
+  .pack-count { font-family: var(--font-head); font-size: 40px; font-weight: 700;
+    color: var(--white); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  #pack-sub.is-error { color: var(--amberland-200); }
+  .pack-track {
+    width: min(240px, 70%);
+    height: 7px;
+    margin: 10px auto 0;
+    border-radius: var(--r-pill);
+    background: var(--glass-22);
+    overflow: hidden;
+  }
+  .pack-fill { width: 0; height: 100%; border-radius: inherit; background: var(--grad-progress); }
+  .pack-tick {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--slate-100);
+    box-shadow: inset 0 0 0 1.5px var(--slate-300);
+    color: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .pack-tick svg { width: 16px; height: 16px; }
+  .pack-tick.is-on { background: var(--forest-500); box-shadow: none; color: var(--white); }
+  .pack-tick:disabled { opacity: .5; cursor: default; }
+  .spend-row.is-packed .spend-name { text-decoration: line-through; color: var(--slate-400); }
 
   /* ---------- Add-stop sheet ---------- */
   .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
@@ -1220,6 +1253,9 @@
     @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
     .chip { transition: transform .3s var(--ease-spring); }
     .chip:active { transform: scale(.95); }
+    .pack-fill { transition: width .6s var(--ease-spring); }
+    .pack-tick { transition: transform .3s var(--ease-spring), background-color .2s ease, box-shadow .2s ease; }
+    .pack-tick:active { transform: scale(.9); }
     .tl-card { transition: transform .3s var(--ease-spring); }
     .tl-row:active .tl-card { transform: scale(.985); }
   }
@@ -1356,6 +1392,17 @@
     <div class="spend-body" id="spend-body"></div>
   </section>
 
+  <section class="screen" id="screen-pack" aria-labelledby="pack-title">
+    <div class="spend-head">
+      <div class="trail-eyebrow">Pack</div>
+      <h1 class="trail-title" id="pack-title"></h1>
+      <div class="pack-count" id="pack-count">0 / 0</div>
+      <div class="spend-sub" id="pack-sub"></div>
+      <div class="pack-track" aria-hidden="true"><div class="pack-fill" id="pack-fill"></div></div>
+    </div>
+    <div class="spend-body" id="pack-body"></div>
+  </section>
+
   <div class="sheet" id="add-sheet" hidden>
     <div class="sheet-scrim" id="add-scrim"></div>
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
@@ -1424,6 +1471,27 @@
     </div>
   </div>
 
+  <div class="sheet" id="pack-sheet" hidden>
+    <div class="sheet-scrim" id="pack-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="pack-sheet-title">
+      <div class="sheet-head">
+        <span class="sheet-title" id="pack-sheet-title">Add item</span>
+        <button class="sheet-x" type="button" id="pack-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <label class="fld"><span class="fld-l">What to pack</span>
+          <input class="fld-i" type="text" id="pack-item" maxlength="80" placeholder="Power bank"></label>
+        <div class="sheet-msg" id="pack-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="pack-save" style="margin-top:0">Save item</button>
+        <button class="btn-danger" type="button" id="pack-delete" hidden>Delete this item</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="pill-nav" id="pill-nav" aria-label="Trip sections" hidden>
     <button class="pn-item is-active" type="button" data-nav="trail" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
@@ -1433,7 +1501,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="13.5" r="1.2"/></svg>
       Spend
     </button>
-    <button class="pn-item is-inert" type="button" data-nav="pack" aria-disabled="true">
+    <button class="pn-item" type="button" data-nav="pack">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0v9a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19z"/><path d="M9.5 4.8V3.5h5v1.3"/><path d="M9.5 14h5v3.5h-5z"/></svg>
       Pack
     </button>
@@ -1502,10 +1570,18 @@
   /* ---------- Screen switching ---------- */
   var current = null;
   var TRIP_SCREENS = { trail: 1, spend: 1, pack: 1, summary: 1 };
+  // Sheets live at the root, outside every screen (Session E), so a screen change
+  // must close every one of them and disarm every two-tap delete. Looped, not
+  // listed by id, so a new sheet is covered the moment its markup exists.
+  function closeAllSheets() {
+    document.querySelectorAll(".sheet").forEach(function (sh) { sh.hidden = true; });
+    deleteArmed = false;
+    expDeleteArmed = false;
+    packDeleteArmed = false;
+  }
+
   function show(name) {
-    var addS = $("add-sheet"); if (addS) addS.hidden = true;
-    var expS = $("exp-sheet"); if (expS) expS.hidden = true;
-    deleteArmed = false; expDeleteArmed = false;
+    closeAllSheets();
     var next = $("screen-" + name);
     if (current) current.classList.remove("is-active", "is-entering");
     next.classList.add("is-active");
@@ -1526,8 +1602,10 @@
     });
     if (onTrip) startLive(); else stopLive();
     if (name === "trail") startWatch(); else stopWatch();
-    // Runs on every open, so settle-up is always computed from fresh rows.
+    // Both run on every open, so settle-up and the packed count are always
+    // computed from fresh rows.
     if (name === "spend") openSpend();
+    if (name === "pack") openPack();
   }
 
   $("pill-nav").addEventListener("click", function (e) {
@@ -1843,10 +1921,12 @@
     loadedDays: new Set(),
     active: null, activeLegM: 0, legBase: {},
     animating: false, drawKey: "", popKeys: {},
-    expenses: []             // Spend screen only: {id, payer_id, title, amount, spent_at}, newest first
+    expenses: [],            // Spend screen only: {id, payer_id, title, amount, spent_at}, newest first
+    packing: []              // Pack screen only: {id, item, packed, packed_by, added_by}, oldest first
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
-  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null, tick: null };
+  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null,
+    packDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2823,6 +2903,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, refreshSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, stopsSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, expensesSoon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "packing" }, packingSoon)
       .subscribe(function (status) {
         if (status === "SUBSCRIBED") { stopFallback(); refreshDay(); }
         else startFallback();
@@ -2852,12 +2933,26 @@
     }, LIVE_DEBOUNCE_MS);
   }
 
+  // An item added, ticked, edited or deleted on another phone: reload the list,
+  // debounced on its own timer.
+  function packingSoon() {
+    if (live.packDebounce) clearTimeout(live.packDebounce);
+    live.packDebounce = setTimeout(function () {
+      live.packDebounce = null;
+      if (!$("pack-sheet").hidden) return;
+      if (document.hidden) return;
+      if (!current || current.id !== "screen-pack") return;
+      loadPacking();
+    }, LIVE_DEBOUNCE_MS);
+  }
+
   function stopLive() {
     stopFallback();
     if (live.tick) { clearInterval(live.tick); live.tick = null; }
     if (live.debounce) { clearTimeout(live.debounce); live.debounce = null; }
     if (live.stopsDebounce) { clearTimeout(live.stopsDebounce); live.stopsDebounce = null; }
     if (live.expDebounce) { clearTimeout(live.expDebounce); live.expDebounce = null; }
+    if (live.packDebounce) { clearTimeout(live.packDebounce); live.packDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
   }
 
@@ -2865,6 +2960,7 @@
   document.addEventListener("visibilitychange", function () {
     if (document.hidden || !live.channel) return;
     if (current && current.id === "screen-spend") loadExpenses();
+    else if (current && current.id === "screen-pack") loadPacking();
     else refreshDay();
   });
 
@@ -2878,8 +2974,12 @@
     return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
   }
 
+  function memberById(id) {
+    return T.members.filter(function (x) { return String(x.id) === String(id); })[0] || null;
+  }
+
   function memberName(id) {
-    var m = T.members.filter(function (x) { return String(x.id) === String(id); })[0];
+    var m = memberById(id);
     return m ? m.name : "Someone";
   }
 
@@ -3160,6 +3260,280 @@
     }, function (err) {
       btn.disabled = false;
       $("exp-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
+    });
+  });
+
+  /* ---------- 6. Pack ---------- */
+  // Canon §15: one shared list. Anyone adds an item, anyone ticks it, and each row
+  // records who added it (added_by) and who ticked it (packed_by). Reads T.members
+  // and T.packing only, never trail state.
+  var packToken = 0;
+  var packTripId = null;
+  var packBusy = {};
+
+  function openPack() {
+    $("pack-title").textContent = state.trip.name;
+    if (packTripId !== String(state.trip.id)) {
+      T.packing = [];
+      $("pack-body").innerHTML = '<div class="tl-state">Loading the list…</div>';
+    }
+    if (T.members.length) { loadPacking(); return; }
+    var token = ++packToken;
+    Promise.resolve(
+      db.from("members").select("id, name, colour").eq("trip_id", state.trip.id).order("name", { ascending: true })
+    ).then(function (r) {
+      if (token !== packToken) return;
+      if (r.error) { packError(); return; }
+      T.members = r.data || [];
+      loadPacking();
+    }, function () {
+      if (token === packToken) packError();
+    });
+  }
+
+  function loadPacking() {
+    var token = ++packToken;
+    var tripId = state.trip.id;
+    return Promise.resolve(
+      db.from("packing")
+        .select("id, item, packed, packed_by, added_by")
+        .eq("trip_id", tripId)
+        .order("created_at", { ascending: true })
+    ).then(function (res) {
+      if (token !== packToken) return;
+      if (res.error) { packError(); return; }
+      T.packing = res.data || [];
+      packTripId = String(tripId);
+      renderPacking();
+    }, function () {
+      if (token === packToken) packError();
+    });
+  }
+
+  function packError() {
+    $("pack-body").innerHTML = '<div class="tl-state">Couldn\'t load the packing list. Check your connection.' +
+      '<br><button type="button" id="retry-pack">Try again</button></div>';
+    $("retry-pack").addEventListener("click", function () {
+      $("pack-body").innerHTML = '<div class="tl-state">Loading the list…</div>';
+      openPack();
+    });
+  }
+
+  // A failed tick has nowhere else to speak: the sub-line under the count carries
+  // the real Postgres message until the next successful render clears it.
+  function packNote(msg) {
+    var el = $("pack-sub");
+    el.classList.add("is-error");
+    el.textContent = msg;
+  }
+
+  function packRowHtml(p) {
+    var packed = !!p.packed;
+    var by = packed
+      ? (p.packed_by ? "Packed by " + memberName(p.packed_by) : "Packed")
+      : (p.added_by ? "Added by " + memberName(p.added_by) : "Added by someone");
+    var ticker = packed && p.packed_by ? memberById(p.packed_by) : null;
+    var label = (packed ? "Mark not packed: " : "Mark packed: ") + p.item;
+    return '<div class="tl-card spend-row is-tap' + (packed ? ' is-packed' : '') + '" data-pack="' + esc(p.id) + '">' +
+      '<button class="pack-tick' + (packed ? ' is-on' : '') + '" type="button" data-tick="' + esc(p.id) + '"' +
+        ' aria-pressed="' + packed + '" aria-label="' + esc(label) + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' +
+      '</button>' +
+      '<div class="spend-main"><div class="spend-name">' + esc(p.item) + '</div>' +
+      '<div class="spend-meta">' + esc(by) + '</div></div>' +
+      (ticker ? avatarHtml(ticker, "") : "") +
+      '</div>';
+  }
+
+  function renderPacking() {
+    var rows = T.packing || [];
+    var todo = [], done = [];
+    rows.forEach(function (p) { (p.packed ? done : todo).push(p); });
+    var total = rows.length;
+
+    $("pack-count").textContent = done.length + " / " + total;
+    var sub = $("pack-sub");
+    sub.classList.remove("is-error");
+    sub.textContent = !total
+      ? "Nothing on the list yet"
+      : (todo.length ? todo.length + (todo.length === 1 ? " item left" : " items left") : "Everything packed");
+    $("pack-fill").style.width = (total ? (done.length / total) * 100 : 0) + "%";
+
+    var toPack = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">To pack</span></div>' +
+      (todo.length
+        ? '<div class="spend-rows">' + todo.map(packRowHtml).join("") + '</div>'
+        : '<div class="spend-none">' + (total ? "Everything is packed." : "Nothing on the list yet.") + '</div>') +
+      '</div>';
+
+    var packed = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Packed</span></div>' +
+      (done.length
+        ? '<div class="spend-rows">' + done.map(packRowHtml).join("") + '</div>'
+        : '<div class="spend-none">Nothing ticked yet.</div>') +
+      '</div>';
+
+    var addCard =
+      '<button class="tl-add" type="button" id="pack-add">' +
+        '<span class="tl-add-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
+        'Add item' +
+      '</button>';
+
+    $("pack-body").innerHTML = toPack + packed + addCard;
+  }
+
+  // Written first, rendered after: a tick that appeared to land and then sprang
+  // back would be worse on the road than a tick that waits for the write.
+  function togglePacked(id, btn) {
+    if (packBusy[id]) return;
+    var p = T.packing.filter(function (r) { return String(r.id) === String(id); })[0];
+    if (!p) return;
+    var next = !p.packed;
+    var who = next ? (state.member ? state.member.id : null) : null;
+    packBusy[id] = true;
+    btn.disabled = true;
+    Promise.resolve(
+      db.from("packing").update({ packed: next, packed_by: who }).eq("id", p.id).select()
+    ).then(function (res) {
+      delete packBusy[id];
+      btn.disabled = false;
+      if (res.error) { packNote("Couldn't save: " + res.error.message); return; }
+      if (!res.data || !res.data.length) {
+        // No error but no row back: the update was blocked (e.g. by row-level security).
+        packNote("That didn't save. Nothing changed.");
+        return;
+      }
+      p.packed = next;
+      p.packed_by = who;
+      renderPacking();
+    }, function (err) {
+      delete packBusy[id];
+      btn.disabled = false;
+      packNote("Couldn't save: " + ((err && err.message) || "Check your connection."));
+    });
+  }
+
+  /* -- Item sheet -- */
+  var packMode = "add";
+  var packEdit = null;
+  var packSaving = false;
+  var packDeleteArmed = false;
+
+  function openPackSheet(p) {
+    packDeleteArmed = false;
+    var del = $("pack-delete");
+    del.textContent = "Delete this item";
+    del.classList.remove("is-armed");
+    del.disabled = false;
+    $("pack-msg").textContent = "";
+    if (p) {
+      packMode = "edit";
+      packEdit = p;
+      $("pack-sheet-title").textContent = "Edit item";
+      $("pack-save").textContent = "Save changes";
+      del.hidden = false;
+      $("pack-item").value = p.item || "";
+    } else {
+      packMode = "add";
+      packEdit = null;
+      $("pack-sheet-title").textContent = "Add item";
+      $("pack-save").textContent = "Save item";
+      del.hidden = true;
+      $("pack-item").value = "";
+    }
+    $("pack-sheet").hidden = false;
+    if (!p) $("pack-item").focus();
+  }
+
+  function closePackSheet() {
+    $("pack-sheet").hidden = true;
+    packDeleteArmed = false;
+  }
+
+  $("pack-body").addEventListener("click", function (e) {
+    if (e.target.closest("#pack-add")) { openPackSheet(); return; }
+    var tick = e.target.closest("[data-tick]");
+    if (tick) { togglePacked(tick.getAttribute("data-tick"), tick); return; }
+    var card = e.target.closest("[data-pack]");
+    if (!card) return;
+    var id = card.getAttribute("data-pack");
+    var p = T.packing.filter(function (r) { return String(r.id) === String(id); })[0];
+    if (p) openPackSheet(p);
+  });
+  $("pack-cancel").addEventListener("click", closePackSheet);
+  $("pack-scrim").addEventListener("click", closePackSheet);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("pack-sheet").hidden) closePackSheet();
+  });
+
+  $("pack-save").addEventListener("click", function () {
+    if (packSaving) return;
+    var btn = $("pack-save"), msg = $("pack-msg");
+    var item = $("pack-item").value.trim();
+    if (!item) { msg.textContent = "Give it a name"; return; }
+
+    packSaving = true;
+    msg.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+
+    function restoreBtn() {
+      packSaving = false;
+      btn.disabled = false;
+      btn.textContent = packMode === "edit" ? "Save changes" : "Save item";
+    }
+    function fail(res) {
+      restoreBtn();
+      var why = (res && res.error && res.error.message) ? res.error.message : "Check your connection.";
+      $("pack-msg").textContent = "Couldn't save: " + why;
+    }
+
+    // Editing changes the wording only: who added it, and who ticked it, stand.
+    var req = packMode === "edit"
+      ? db.from("packing").update({ item: item }).eq("id", packEdit.id)
+      : db.from("packing").insert({
+          trip_id: state.trip.id,
+          item: item,
+          packed: false,
+          added_by: state.member ? state.member.id : null
+        });
+
+    Promise.resolve(req).then(function (res) {
+      if (res.error) { fail(res); return; }
+      closePackSheet();
+      restoreBtn();
+      loadPacking();
+    }, function (err) {
+      fail({ error: err });
+    });
+  });
+
+  $("pack-delete").addEventListener("click", function () {
+    if (!packEdit) return;
+    var btn = $("pack-delete");
+    if (!packDeleteArmed) {
+      packDeleteArmed = true;
+      btn.textContent = "Tap again to delete";
+      btn.classList.add("is-armed");
+      return;
+    }
+    btn.disabled = true;
+    Promise.resolve(
+      db.from("packing").delete().eq("id", packEdit.id).select()
+    ).then(function (res) {
+      btn.disabled = false;
+      if (res.error) { $("pack-msg").textContent = "Couldn't delete: " + res.error.message; return; }
+      if (!res.data || !res.data.length) {
+        // No error but no row back: the delete was blocked (e.g. by row-level security).
+        packDeleteArmed = false;
+        btn.textContent = "Delete this item";
+        btn.classList.remove("is-armed");
+        $("pack-msg").textContent = "Couldn't delete that item. Nothing was removed.";
+        return;
+      }
+      closePackSheet();
+      loadPacking();
+    }, function (err) {
+      btn.disabled = false;
+      $("pack-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
     });
   });
 
