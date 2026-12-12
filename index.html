@@ -6,8 +6,10 @@
 <meta name="theme-color" content="#f2f8f5">
 <!-- Add to Home Screen: opens full-screen with its own icon, no browser bar (C8). -->
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<!-- iPhone draws the icon on black where it is transparent, so it gets the opaque one. -->
+<link rel="apple-touch-icon" sizes="180x180" href="icon-maskable.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Roadmate">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -416,6 +418,52 @@
     letter-spacing: .04em;
     text-transform: uppercase;
   }
+
+  /* Install, on the trip picker. Shows only when the phone can actually do it. */
+  .install {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px 14px;
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-tile);
+    background: var(--card-bg);
+    -webkit-backdrop-filter: var(--card-blur);
+    backdrop-filter: var(--card-blur);
+    box-shadow: var(--card-shadow);
+    color: var(--card-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  /* display: flex above beats the browser's own [hidden] rule (canon §16). */
+  .install[hidden] { display: none; }
+  .install:active { background: var(--card-bg-hi); }
+  .install-ico {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 11px;
+    background: rgba(255,255,255,.18);
+    box-shadow: inset 0 0 0 1px var(--card-line);
+    display: grid;
+    place-items: center;
+  }
+  .install-ico svg { width: 17px; height: 17px; }
+  .install-body { min-width: 0; }
+  .install-body b { display: block; font-size: 14.5px; font-weight: 700; }
+  .install-body i { display: block; margin-top: 1px; font-style: normal; font-size: 11.5px;
+    font-weight: 600; color: var(--card-ink-soft); }
+  .install-hint {
+    margin: 10px 4px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .install-hint[hidden] { display: none; }
+  .install-hint b { color: var(--ink); }
 
   /* ---------- States ---------- */
   .state {
@@ -2148,6 +2196,15 @@
       </span>
       <span class="new-trip-label">Start a new trip</span>
     </button>
+    <button class="install" type="button" id="install" hidden>
+      <span class="install-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/></svg>
+      </span>
+      <span class="install-body"><b>Install app</b><i>Opens full screen, no browser bar</i></span>
+    </button>
+    <p class="install-hint" id="install-hint" hidden>
+      To get it on your home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.
+    </p>
   </section>
 
   <!-- Trip: create / edit, one screen in two modes -->
@@ -6243,6 +6300,52 @@
 
   applyMood();
   setInterval(function () { if (!document.body.classList.contains("is-trip")) applyMood(); }, 600000);
+
+  /* ---------- Installing it to a home screen ---------- */
+  // Chrome fires beforeinstallprompt only when the page qualifies: https, a manifest
+  // with 192 and 512 icons, and a registered service worker. sw.js exists for that
+  // last one and caches nothing.
+  var installEvent = null;
+
+  function installed() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function isIOS() {
+    var ua = navigator.userAgent || "";
+    // Recent iPads report themselves as a Mac, so a touch Mac counts too.
+    return /iPad|iPhone|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    installEvent = e;
+    if (!installed()) $("install").hidden = false;
+  });
+
+  $("install").addEventListener("click", function () {
+    var e = installEvent;
+    installEvent = null;
+    $("install").hidden = true;
+    if (e) e.prompt();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    installEvent = null;
+    $("install").hidden = true;
+    $("install-hint").hidden = true;
+  });
+
+  // iPhones never fire that event; they get the Share-sheet wording instead.
+  if (isIOS() && !installed()) $("install-hint").hidden = false;
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 
   /* ---------- Boot ---------- */
   storeDel(LEGACY_MEMBER_KEY);
