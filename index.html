@@ -1240,6 +1240,25 @@
     font: 600 15px var(--font-body);
   }
   .fld-i:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--forest-300); }
+  .loc-row { display: flex; gap: 8px; }
+  .loc-row .fld-i { flex: 1; min-width: 0; }
+  .loc-btn {
+    flex: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--glass-14);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+    color: var(--white);
+    font: 700 13px var(--font-body);
+    cursor: pointer;
+  }
+  .loc-btn svg { width: 17px; height: 17px; }
+  .loc-btn:disabled { opacity: .6; cursor: default; }
   .fld-t { resize: none; font-weight: 500; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chips-icon { margin-top: 8px; }
@@ -1657,8 +1676,11 @@
           <label class="fld"><span class="fld-l">Time</span>
             <input class="fld-i" type="time" id="add-time"></label>
         </div>
-        <label class="fld"><span class="fld-l">Location <i>optional</i></span>
-          <input class="fld-i" type="text" id="add-coords" placeholder="10.0889, 77.0595 or a Maps link"></label>
+        <div class="fld"><label class="fld-l" for="add-coords">Location <i>optional</i></label>
+          <div class="loc-row">
+            <input class="fld-i" type="text" id="add-coords" placeholder="Coordinates or a Maps link">
+            <button class="loc-btn" type="button" id="add-here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="add-here-label">My location</span></button>
+          </div></div>
         <label class="fld"><span class="fld-l">Note <i>optional</i></span>
           <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
         <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
@@ -2705,6 +2727,7 @@
     $("add-time").value = pad2(now.getHours()) + ":" + pad2(Math.floor(now.getMinutes() / 5) * 5);
     $("add-title").value = "";
     $("add-coords").value = "";
+    addHere.text = null;
     $("add-note").value = "";
     $("add-done").checked = false;
     $("add-msg").textContent = "";
@@ -2732,6 +2755,7 @@
     $("add-time").value = timeOf(stop.stop_at);
     $("add-note").value = stop.note || "";
     $("add-coords").value = hasCoords(stop) ? (+stop.lat) + ", " + (+stop.lng) : "";
+    addHere.text = null;
     $("add-msg").textContent = "";
     // Only light an icon chip the picker actually offers; otherwise keep the stored icon_key on save.
     var g = ADD_GROUPS.filter(function (x) { return x.key === stop.group_key; })[0] || ADD_GROUPS[0];
@@ -2782,6 +2806,37 @@
   $("add-scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("add-sheet").hidden) closeSheet();
+  });
+
+  /* -- "My location": fills the Location box with where the phone is now -- */
+  var addHere = { text: null, busy: false };   // text = what it filled in, to spot later edits
+
+  function fillHere(p) {
+    var t = (+p.lat).toFixed(5) + ", " + (+p.lng).toFixed(5);
+    $("add-coords").value = t;
+    addHere.text = t;
+  }
+
+  $("add-here").addEventListener("click", function () {
+    if (addHere.busy) return;
+    var btn = this, msg = $("add-msg"), label = $("add-here-label");
+    msg.textContent = "";
+    // The Trail is already watching position; reuse a fix from the last minute.
+    if (geo.fix && geo.fixAt && Date.now() - geo.fixAt < 60000) { fillHere(geo.fix); return; }
+    if (!navigator.geolocation) { msg.textContent = "This phone can't share its location here"; return; }
+    addHere.busy = true;
+    btn.disabled = true;
+    label.textContent = "Locating…";
+    function done() { addHere.busy = false; btn.disabled = false; label.textContent = "My location"; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      done();
+      fillHere({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    }, function (err) {
+      done();
+      msg.textContent = err && err.code === 1
+        ? "Location is blocked — allow it in your browser settings"
+        : "Couldn't get your location. Try again in the open";
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
   });
 
   // {lat, lng, link} | null (empty) | "bad" (text entered, no usable coordinates).
@@ -2844,6 +2899,9 @@
       maps_link: loc ? (loc.link || keepLink) : null,
       note: note || null
     };
+    // A location taken from the phone's GPS while standing at the stop is a real fix, not
+    // a guess: mark it verified. Typed or pasted locations leave the flag as it was.
+    if (loc && addHere.text && $("add-coords").value.trim() === addHere.text) payload.coords_verified = true;
 
     if (sheetMode === "edit") {
       var stop = editStop;
@@ -3028,6 +3086,7 @@
 
   function onFix(pos) {
     geo.fix = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    geo.fixAt = Date.now();
     geo.status = "ok";
     updateDistance();
   }
