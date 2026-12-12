@@ -955,8 +955,38 @@
   .pn-item.is-active { background: var(--glass-14); color: var(--white); }
   .pn-item.is-inert { opacity: .4; cursor: not-allowed; user-select: none; }
 
+  /* ---------- Spend (dark screen) ---------- */
+  #screen-spend { height: 100vh; height: 100dvh; min-height: 0; }
+  .spend-head { flex: none; padding: max(20px, env(safe-area-inset-top)) 16px 14px; text-align: center; }
+  #screen-spend .trail-title {
+    margin: 0 0 6px;
+    font-family: var(--font-head);
+    font-size: 23px;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--white);
+  }
+  .spend-total { font-family: var(--font-head); font-size: 40px; font-weight: 700;
+    color: var(--white); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .spend-sub { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--glass-70); }
+  .spend-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 112px;
+    -webkit-overflow-scrolling: touch; }
+  .spend-block + .spend-block { margin-top: 12px; }
+  .spend-rows { display: flex; flex-direction: column; gap: 8px; }
+  .spend-row { display: flex; align-items: center; gap: 10px; cursor: default; }
+  .spend-row.is-tap { cursor: pointer; }
+  .spend-row .av { margin-left: 0; }
+  .spend-main { flex: 1; min-width: 0; }
+  .spend-name { font-size: 14.5px; font-weight: 700; line-height: 1.25; color: var(--forest-800); overflow-wrap: anywhere; }
+  .spend-meta { margin-top: 2px; font-size: 12px; color: var(--slate-500); }
+  .spend-amt { flex: none; font-size: 14.5px; font-weight: 700; color: var(--forest-800); font-variant-numeric: tabular-nums; }
+  .spend-amt.is-pos { color: var(--forest-500); }
+  .spend-amt.is-neg { color: var(--terra-600); }
+  .spend-amt.is-zero { color: var(--slate-400); }
+  .spend-none { padding: 2px 2px 4px; font-size: 13.5px; font-weight: 600; color: var(--glass-70); }
+
   /* ---------- Add-stop sheet ---------- */
-  .sheet { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
   .sheet[hidden] { display: none; }
   .sheet-scrim { position: absolute; inset: 0; background: rgba(8,28,18,.6); }
   .sheet-panel {
@@ -1314,51 +1344,92 @@
     </div>
 
     <div class="tl" id="tl"></div>
+  </section>
 
-    <div class="sheet" id="add-sheet" hidden>
-      <div class="sheet-scrim" id="add-scrim"></div>
-      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
-        <div class="sheet-head">
-          <span class="sheet-title" id="sheet-title">Add a stop</span>
-          <button class="sheet-x" type="button" id="add-cancel" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
-          </button>
+  <section class="screen" id="screen-spend" aria-labelledby="spend-title">
+    <div class="spend-head">
+      <div class="trail-eyebrow">Spend</div>
+      <h1 class="trail-title" id="spend-title"></h1>
+      <div class="spend-total" id="spend-total">₹0</div>
+      <div class="spend-sub" id="spend-sub"></div>
+    </div>
+    <div class="spend-body" id="spend-body"></div>
+  </section>
+
+  <div class="sheet" id="add-sheet" hidden>
+    <div class="sheet-scrim" id="add-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
+      <div class="sheet-head">
+        <span class="sheet-title" id="sheet-title">Add a stop</span>
+        <button class="sheet-x" type="button" id="add-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <label class="fld"><span class="fld-l">What is it</span>
+          <input class="fld-i" type="text" id="add-title" maxlength="80" placeholder="Lunch at Prakrithi"></label>
+        <div class="fld"><span class="fld-l">Kind</span>
+          <div class="chips" id="add-groups"></div>
+          <div class="chips chips-icon" id="add-icons"></div></div>
+        <div class="fld-row">
+          <label class="fld"><span class="fld-l">Date</span>
+            <input class="fld-i" type="date" id="add-date"></label>
+          <label class="fld"><span class="fld-l">Time</span>
+            <input class="fld-i" type="time" id="add-time"></label>
         </div>
-        <div class="sheet-body">
-          <label class="fld"><span class="fld-l">What is it</span>
-            <input class="fld-i" type="text" id="add-title" maxlength="80" placeholder="Lunch at Prakrithi"></label>
-          <div class="fld"><span class="fld-l">Kind</span>
-            <div class="chips" id="add-groups"></div>
-            <div class="chips chips-icon" id="add-icons"></div></div>
-          <div class="fld-row">
-            <label class="fld"><span class="fld-l">Date</span>
-              <input class="fld-i" type="date" id="add-date"></label>
-            <label class="fld"><span class="fld-l">Time</span>
-              <input class="fld-i" type="time" id="add-time"></label>
-          </div>
-          <label class="fld"><span class="fld-l">Location <i>optional</i></span>
-            <input class="fld-i" type="text" id="add-coords" placeholder="10.0889, 77.0595 or a Maps link"></label>
-          <label class="fld"><span class="fld-l">Note <i>optional</i></span>
-            <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
-          <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
-            <div class="chips" id="who-chips"></div></div>
-          <div id="done-wrap"><label class="tick"><input type="checkbox" id="add-done"> <span>We've already done this</span></label></div>
-          <div class="sheet-msg" id="add-msg" role="alert"></div>
-        </div>
-        <div class="sheet-foot">
-          <button class="btn-primary" type="button" id="add-save" style="margin-top:0">Save stop</button>
-          <button class="btn-danger" type="button" id="stop-delete" hidden>Delete this stop</button>
-        </div>
+        <label class="fld"><span class="fld-l">Location <i>optional</i></span>
+          <input class="fld-i" type="text" id="add-coords" placeholder="10.0889, 77.0595 or a Maps link"></label>
+        <label class="fld"><span class="fld-l">Note <i>optional</i></span>
+          <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
+        <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
+          <div class="chips" id="who-chips"></div></div>
+        <div id="done-wrap"><label class="tick"><input type="checkbox" id="add-done"> <span>We've already done this</span></label></div>
+        <div class="sheet-msg" id="add-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="add-save" style="margin-top:0">Save stop</button>
+        <button class="btn-danger" type="button" id="stop-delete" hidden>Delete this stop</button>
       </div>
     </div>
-  </section>
+  </div>
+
+  <div class="sheet" id="exp-sheet" hidden>
+    <div class="sheet-scrim" id="exp-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="exp-sheet-title">
+      <div class="sheet-head">
+        <span class="sheet-title" id="exp-sheet-title">Add expense</span>
+        <button class="sheet-x" type="button" id="exp-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <label class="fld"><span class="fld-l">What was it</span>
+          <input class="fld-i" type="text" id="exp-title" maxlength="80" placeholder="Dinner at the homestay"></label>
+        <label class="fld"><span class="fld-l">Amount</span>
+          <input class="fld-i" type="number" id="exp-amount" inputmode="decimal" step="0.01" min="0" placeholder="0"></label>
+        <div class="fld"><span class="fld-l">Who paid</span>
+          <div class="chips" id="exp-payer"></div></div>
+        <div class="fld-row">
+          <label class="fld"><span class="fld-l">Date</span>
+            <input class="fld-i" type="date" id="exp-date"></label>
+          <label class="fld"><span class="fld-l">Time</span>
+            <input class="fld-i" type="time" id="exp-time"></label>
+        </div>
+        <div class="sheet-msg" id="exp-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="exp-save" style="margin-top:0">Save expense</button>
+        <button class="btn-danger" type="button" id="exp-delete" hidden>Delete this expense</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="pill-nav" id="pill-nav" aria-label="Trip sections" hidden>
     <button class="pn-item is-active" type="button" data-nav="trail" aria-current="page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg>
       Trail
     </button>
-    <button class="pn-item is-inert" type="button" data-nav="spend" aria-disabled="true">
+    <button class="pn-item" type="button" data-nav="spend">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><circle cx="16" cy="13.5" r="1.2"/></svg>
       Spend
     </button>
@@ -1432,6 +1503,9 @@
   var current = null;
   var TRIP_SCREENS = { trail: 1, spend: 1, pack: 1, summary: 1 };
   function show(name) {
+    var addS = $("add-sheet"); if (addS) addS.hidden = true;
+    var expS = $("exp-sheet"); if (expS) expS.hidden = true;
+    deleteArmed = false; expDeleteArmed = false;
     var next = $("screen-" + name);
     if (current) current.classList.remove("is-active", "is-entering");
     next.classList.add("is-active");
@@ -1452,6 +1526,8 @@
     });
     if (onTrip) startLive(); else stopLive();
     if (name === "trail") startWatch(); else stopWatch();
+    // Runs on every open, so settle-up is always computed from fresh rows.
+    if (name === "spend") openSpend();
   }
 
   $("pill-nav").addEventListener("click", function (e) {
@@ -1766,10 +1842,11 @@
     mine: new Set(),         // stop ids (as strings) the current member has checked into, whole trip
     loadedDays: new Set(),
     active: null, activeLegM: 0, legBase: {},
-    animating: false, drawKey: "", popKeys: {}
+    animating: false, drawKey: "", popKeys: {},
+    expenses: []             // Spend screen only: {id, payer_id, title, amount, spent_at}, newest first
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
-  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, tick: null };
+  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2745,6 +2822,7 @@
     live.channel = db.channel("roadmate-checkins")
       .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, refreshSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, stopsSoon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, expensesSoon)
       .subscribe(function (status) {
         if (status === "SUBSCRIBED") { stopFallback(); refreshDay(); }
         else startFallback();
@@ -2762,17 +2840,327 @@
     }, LIVE_DEBOUNCE_MS);
   }
 
+  // An expense added, edited or deleted on another phone: reload expenses, debounced on its own timer.
+  function expensesSoon() {
+    if (live.expDebounce) clearTimeout(live.expDebounce);
+    live.expDebounce = setTimeout(function () {
+      live.expDebounce = null;
+      if (!$("exp-sheet").hidden) return;
+      if (document.hidden) return;
+      if (!current || current.id !== "screen-spend") return;
+      loadExpenses();
+    }, LIVE_DEBOUNCE_MS);
+  }
+
   function stopLive() {
     stopFallback();
     if (live.tick) { clearInterval(live.tick); live.tick = null; }
     if (live.debounce) { clearTimeout(live.debounce); live.debounce = null; }
     if (live.stopsDebounce) { clearTimeout(live.stopsDebounce); live.stopsDebounce = null; }
+    if (live.expDebounce) { clearTimeout(live.expDebounce); live.expDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
   }
 
   // Mobile browsers suspend the socket when the tab is backgrounded; catch up on return.
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && live.channel) refreshDay();
+    if (document.hidden || !live.channel) return;
+    if (current && current.id === "screen-spend") loadExpenses();
+    else refreshDay();
+  });
+
+  /* ---------- 5. Spend ---------- */
+  // Canon §15: equal split by the CURRENT member count; settle-up is computed on every
+  // render and stored nowhere. Reads T.members and T.expenses only, never trail state.
+  var spendToken = 0;
+  var spendTripId = null;
+
+  function fmtMoney(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+
+  function memberName(id) {
+    var m = T.members.filter(function (x) { return String(x.id) === String(id); })[0];
+    return m ? m.name : "Someone";
+  }
+
+  // Wall-clock parts exactly as stored, so a saved time reads back unchanged.
+  // Canon §8: expenses carry their own date and time; nothing comes from day_date.
+  function spentParts(v) {
+    var m = /(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v || ""));
+    if (!m) return null;
+    return { date: m[1] + "-" + m[2] + "-" + m[3], time: m[4] + ":" + m[5], d: +m[3], mo: +m[2] - 1 };
+  }
+
+  function spentLabel(v) {
+    var p = spentParts(v);
+    return p ? p.d + " " + MONTHS[p.mo] + " · " + p.time : "";
+  }
+
+  function openSpend() {
+    $("spend-title").textContent = state.trip.name;
+    if (spendTripId !== String(state.trip.id)) {
+      T.expenses = [];
+      $("spend-body").innerHTML = '<div class="tl-state">Loading spend…</div>';
+    }
+    if (T.members.length) { loadExpenses(); return; }
+    var token = ++spendToken;
+    Promise.resolve(
+      db.from("members").select("id, name, colour").eq("trip_id", state.trip.id).order("name", { ascending: true })
+    ).then(function (r) {
+      if (token !== spendToken) return;
+      if (r.error) { spendError(); return; }
+      T.members = r.data || [];
+      loadExpenses();
+    }, function () {
+      if (token === spendToken) spendError();
+    });
+  }
+
+  function loadExpenses() {
+    var token = ++spendToken;
+    var tripId = state.trip.id;
+    return Promise.resolve(
+      db.from("expenses")
+        .select("id, payer_id, title, amount, spent_at")
+        .eq("trip_id", tripId)
+        .order("spent_at", { ascending: false })
+    ).then(function (res) {
+      if (token !== spendToken) return;
+      if (res.error) { spendError(); return; }
+      T.expenses = res.data || [];
+      spendTripId = String(tripId);
+      renderSpend();
+    }, function () {
+      if (token === spendToken) spendError();
+    });
+  }
+
+  function spendError() {
+    $("spend-body").innerHTML = '<div class="tl-state">Couldn\'t load spending. Check your connection.' +
+      '<br><button type="button" id="retry-spend">Try again</button></div>';
+    $("retry-spend").addEventListener("click", function () {
+      $("spend-body").innerHTML = '<div class="tl-state">Loading spend…</div>';
+      openSpend();
+    });
+  }
+
+  function renderSpend() {
+    var exps = T.expenses || [];
+    var n = T.members.length;
+    var paidBy = {}, total = 0;
+    exps.forEach(function (e) {
+      var a = Number(e.amount) || 0;
+      var k = String(e.payer_id);
+      total += a;
+      paidBy[k] = (paidBy[k] || 0) + a;
+    });
+
+    $("spend-total").textContent = fmtMoney(total);
+    $("spend-sub").textContent = exps.length
+      ? exps.length + (exps.length === 1 ? " expense" : " expenses") + (n ? " · " + fmtMoney(total / n) + " each" : "")
+      : "No expenses yet";
+
+    var people = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Per person</span></div>' +
+      '<div class="spend-rows">' + T.members.map(function (m) {
+        return '<div class="tl-card spend-row">' + avatarHtml(m, "") +
+          '<div class="spend-main"><div class="spend-name">' + esc(m.name) + '</div></div>' +
+          '<span class="spend-amt">' + esc(fmtMoney(paidBy[String(m.id)] || 0)) + '</span></div>';
+      }).join("") + '</div></div>';
+
+    var settle = "";
+    if (n) {
+      // Net position per member: paid minus an unrounded equal share, rounded only for display.
+      // Rounded nets may not sum to zero on awkward totals; that is intended, nothing is adjusted.
+      var share = total / n;
+      var nets = T.members.map(function (m) {
+        return { m: m, v: Math.round((paidBy[String(m.id)] || 0) - share) };
+      });
+      var allSquare = nets.every(function (x) { return x.v === 0; });
+      settle = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Settle up</span></div>' +
+        '<div class="spend-rows">' + (!allSquare ? nets.map(function (x) {
+          var txt = x.v > 0 ? "+" + fmtMoney(x.v) : x.v < 0 ? "−" + fmtMoney(Math.abs(x.v)) : fmtMoney(0);
+          var cls = x.v > 0 ? " is-pos" : x.v < 0 ? " is-neg" : " is-zero";
+          return '<div class="tl-card spend-row">' + avatarHtml(x.m, "") +
+            '<div class="spend-main"><div class="spend-name">' + esc(x.m.name) + '</div></div>' +
+            '<span class="spend-amt' + cls + '">' + esc(txt) + '</span></div>';
+        }).join("") : '<div class="tl-card spend-row"><div class="spend-main"><div class="spend-name">All square</div></div></div>') +
+        '</div><div class="widget-cap">Equal split across ' + n + (n === 1 ? ' person' : ' people') + '. Settle on UPI.</div></div>';
+    }
+
+    var list = '<div class="widget spend-block"><div class="widget-top"><span class="widget-title">Expenses</span></div>' +
+      (exps.length ? '<div class="spend-rows">' + exps.map(function (e) {
+        return '<div class="tl-card spend-row is-tap" data-exp="' + esc(e.id) + '">' +
+          '<div class="spend-main"><div class="spend-name">' + esc(e.title) + '</div>' +
+          '<div class="spend-meta">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
+          '<span class="spend-amt">' + esc(fmtMoney(e.amount)) + '</span></div>';
+      }).join("") + '</div>' : '<div class="spend-none">Nothing spent yet.</div>') +
+      '</div>';
+
+    var addCard =
+      '<button class="tl-add" type="button" id="exp-add">' +
+        '<span class="tl-add-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>' +
+        'Add expense' +
+      '</button>';
+
+    $("spend-body").innerHTML = people + settle + list + addCard;
+  }
+
+  /* -- Expense sheet -- */
+  var expMode = "add";
+  var expEdit = null;
+  var expPayer = null;
+  var expSaving = false;
+  var expDeleteArmed = false;
+
+  function renderPayerChips() {
+    $("exp-payer").innerHTML = T.members.map(function (m) {
+      var on = expPayer != null && String(m.id) === String(expPayer);
+      return '<button class="chip' + (on ? ' is-on' : '') + '" type="button" data-member="' + esc(m.id) + '" aria-pressed="' + on + '">' +
+        '<span style="width:16px;height:16px;border-radius:50%;flex:none;background:' + memberVar(m.colour) + '" aria-hidden="true"></span>' +
+        esc(m.name) + '</button>';
+    }).join("");
+  }
+
+  $("exp-payer").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-member]");
+    if (!b) return;
+    expPayer = b.getAttribute("data-member");
+    renderPayerChips();
+  });
+
+  function openExpSheet(exp) {
+    expDeleteArmed = false;
+    var del = $("exp-delete");
+    del.textContent = "Delete this expense";
+    del.classList.remove("is-armed");
+    del.disabled = false;
+    $("exp-msg").textContent = "";
+    if (exp) {
+      expMode = "edit";
+      expEdit = exp;
+      $("exp-sheet-title").textContent = "Edit expense";
+      $("exp-save").textContent = "Save changes";
+      del.hidden = false;
+      $("exp-title").value = exp.title || "";
+      $("exp-amount").value = exp.amount != null ? String(Number(exp.amount)) : "";
+      expPayer = exp.payer_id != null ? String(exp.payer_id) : null;
+      var p = spentParts(exp.spent_at);
+      $("exp-date").value = p ? p.date : "";
+      $("exp-time").value = p ? p.time : "";
+    } else {
+      expMode = "add";
+      expEdit = null;
+      $("exp-sheet-title").textContent = "Add expense";
+      $("exp-save").textContent = "Save expense";
+      del.hidden = true;
+      $("exp-title").value = "";
+      $("exp-amount").value = "";
+      expPayer = state.member ? String(state.member.id) : null;
+      var now = new Date();
+      $("exp-date").value = todayKey();
+      $("exp-time").value = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+    }
+    renderPayerChips();
+    $("exp-sheet").hidden = false;
+    if (!exp) $("exp-title").focus();
+  }
+
+  function closeExpSheet() {
+    $("exp-sheet").hidden = true;
+    expDeleteArmed = false;
+  }
+
+  $("spend-body").addEventListener("click", function (e) {
+    if (e.target.closest("#exp-add")) { openExpSheet(); return; }
+    var card = e.target.closest("[data-exp]");
+    if (!card) return;
+    var id = card.getAttribute("data-exp");
+    var x = T.expenses.filter(function (r) { return String(r.id) === String(id); })[0];
+    if (x) openExpSheet(x);
+  });
+  $("exp-cancel").addEventListener("click", closeExpSheet);
+  $("exp-scrim").addEventListener("click", closeExpSheet);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !$("exp-sheet").hidden) closeExpSheet();
+  });
+
+  $("exp-save").addEventListener("click", function () {
+    if (expSaving) return;
+    var btn = $("exp-save"), msg = $("exp-msg");
+    var title = $("exp-title").value.trim();
+    var amountText = $("exp-amount").value.trim();
+    var amount = amountText === "" ? NaN : Number(amountText);
+    var date = $("exp-date").value, time = $("exp-time").value;
+    if (!title) { msg.textContent = "Give it a name"; return; }
+    if (!isFinite(amount) || amount <= 0) { msg.textContent = "Enter an amount"; return; }
+    if (expPayer == null) { msg.textContent = "Pick who paid"; return; }
+    if (!date || !time) { msg.textContent = "Pick a date and time"; return; }
+
+    expSaving = true;
+    msg.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+
+    function restoreBtn() {
+      expSaving = false;
+      btn.disabled = false;
+      btn.textContent = expMode === "edit" ? "Save changes" : "Save expense";
+    }
+    function fail(res) {
+      restoreBtn();
+      var why = (res && res.error && res.error.message) ? res.error.message : "Check your connection.";
+      $("exp-msg").textContent = "Couldn't save: " + why;
+    }
+
+    var payload = {
+      title: title,
+      amount: Math.round(amount * 100) / 100,
+      payer_id: expPayer,
+      spent_at: date + "T" + time + ":00"
+    };
+    var req = expMode === "edit"
+      ? db.from("expenses").update(payload).eq("id", expEdit.id)
+      : db.from("expenses").insert(Object.assign({ trip_id: state.trip.id }, payload));
+
+    Promise.resolve(req).then(function (res) {
+      if (res.error) { fail(res); return; }
+      closeExpSheet();
+      restoreBtn();
+      loadExpenses();
+    }, function (err) {
+      fail({ error: err });
+    });
+  });
+
+  $("exp-delete").addEventListener("click", function () {
+    if (!expEdit) return;
+    var btn = $("exp-delete");
+    if (!expDeleteArmed) {
+      expDeleteArmed = true;
+      btn.textContent = "Tap again to delete";
+      btn.classList.add("is-armed");
+      return;
+    }
+    btn.disabled = true;
+    Promise.resolve(
+      db.from("expenses").delete().eq("id", expEdit.id).select()
+    ).then(function (res) {
+      btn.disabled = false;
+      if (res.error) { $("exp-msg").textContent = "Couldn't delete: " + res.error.message; return; }
+      if (!res.data || !res.data.length) {
+        // No error but no row back: the delete was blocked (e.g. by row-level security).
+        expDeleteArmed = false;
+        btn.textContent = "Delete this expense";
+        btn.classList.remove("is-armed");
+        $("exp-msg").textContent = "Couldn't delete that expense. Nothing was removed.";
+        return;
+      }
+      closeExpSheet();
+      loadExpenses();
+    }, function (err) {
+      btn.disabled = false;
+      $("exp-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
+    });
   });
 
   /* ---------- Back buttons ---------- */
