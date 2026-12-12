@@ -2593,7 +2593,7 @@
         if (!toAdd.length) return true;
         return Promise.resolve(
           db.from("checkins").upsert(toAdd.map(function (id) {
-            return { stop_id: stop.id, member_id: id, auto: false };
+            return { stop_id: stop.id, member_id: id };
           }), { onConflict: "stop_id,member_id", ignoreDuplicates: true })
         ).then(function (r2) {
           return (r2.error && r2.error.code !== "23505") ? r2 : true;
@@ -2631,7 +2631,7 @@
       if (res.error || !res.data || !res.data[0]) return res;
       if (!alreadyDone) return true;
       return Promise.resolve(
-        db.from("checkins").insert({ stop_id: res.data[0].id, member_id: state.member.id, auto: false })
+        db.from("checkins").insert({ stop_id: res.data[0].id, member_id: state.member.id })
       ).then(function (r2) {
         // 23505 = already checked in (UNIQUE stop_id, member_id): treat as success.
         return (r2.error && r2.error.code !== "23505") ? r2 : true;
@@ -2703,7 +2703,7 @@
     });
   }
 
-  /* -- GPS distance and auto check-in -- */
+  /* -- GPS distance and the 200 m nudge -- */
   function updateDistance() {
     if (!T.ready || T.animating) return;
     var a = T.active;
