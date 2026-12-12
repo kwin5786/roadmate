@@ -1242,6 +1242,63 @@
   .st-col.is-neg { color: var(--terra-600); }
   .st-col.is-zero { color: var(--slate-400); }
 
+  /* ---------- Summary (dark screen; reuses the Spend table classes) ---------- */
+  #screen-summary { height: 100vh; height: 100dvh; min-height: 0; }
+  .sum-trip { display: flex; align-items: center; gap: 12px; margin-top: 4px; text-align: left; }
+  .sum-trip .trip-thumb { width: 46px; height: 46px; border-radius: 13px; }
+  .sum-trip-body { flex: 1; min-width: 0; }
+  .sum-trip-name {
+    font-family: var(--font-head); font-size: 19px; font-weight: 700; color: var(--white);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .sum-trip-meta { margin-top: 2px; font-size: 11.5px; font-weight: 600; color: var(--glass-70); }
+
+  .sum-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 2px; }
+  .sum-stat {
+    padding: 10px 4px; border-radius: 14px;
+    background: var(--glass-14); box-shadow: inset 0 0 0 1px var(--glass-20); text-align: center;
+  }
+  .sum-stat b {
+    display: block; font-family: var(--font-head); font-size: 16px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--white); font-variant-numeric: tabular-nums;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .sum-stat span {
+    display: block; margin-top: 2px; font-size: 9.5px; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--glass-70);
+  }
+
+  /* A summary row carries a note and photos, so it stacks instead of sitting on one line. */
+  .strow.is-top { align-items: flex-start; }
+  .strow.is-top .st-name { white-space: normal; overflow: visible; text-overflow: clip; }
+  .strow.is-top .st-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+  .sum-ic {
+    width: 28px; height: 28px; flex: none; margin-top: 2px;
+    border-radius: 9px; display: grid; place-items: center;
+    background: var(--forest-50); color: var(--forest-500);
+  }
+  .sum-ic svg { width: 16px; height: 16px; }
+  .sum-ic.is-done { background: var(--forest-500); color: var(--white); }
+  .sum-when {
+    flex: none; width: 44px; margin-top: 3px; text-align: right;
+    font-family: var(--font-head); font-size: 12px; font-weight: 500;
+    color: var(--slate-500); font-variant-numeric: tabular-nums;
+  }
+  .sum-note { margin: 5px 0 0; font-size: 12px; line-height: 1.45; color: var(--slate-500); }
+  .sum-photos { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .sum-photo {
+    width: 46px; height: 46px; flex: none; padding: 0; border: 0;
+    border-radius: 9px; background: var(--slate-100); overflow: hidden; cursor: pointer;
+  }
+  .sum-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sum-more { font-size: 12px; font-weight: 700; color: var(--slate-400); }
+  .sum-empty { margin-top: 10px; }
+  .sum-foot-note {
+    margin: 8px 6px 0; font-size: 11.5px; line-height: 1.45;
+    color: var(--glass-70); text-align: center;
+  }
+  .sum-print { margin: 10px 0 0; }
+
   /* Launch screens lost their explanatory lines; keep the spacing they gave. */
   #screen-trips h1, #screen-who h1 { margin-bottom: 20px; }
   #screen-pin h1 { margin-bottom: 14px; }
@@ -1659,6 +1716,33 @@
     .tl-card { transition: transform .3s var(--ease-spring); }
     .tl-row:active .tl-card { transform: scale(.985); }
   }
+
+  /* ---------- Save as PDF: the browser's own print, Summary only (Session G) ---------- */
+  @media print {
+    @page { margin: 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body, body.is-trip {
+      min-height: 0;
+      background-color: #fff !important;
+      background-image: none !important;
+      color: var(--slate-700) !important;
+    }
+    .app, body.is-trip .app { max-width: none; min-height: 0; display: block; padding: 0; }
+    .brand, .pill-nav, .sheet, .viewer, .tbar, [data-sum-print], .sum-foot-note { display: none !important; }
+    .screen { display: none !important; }
+    #screen-summary.is-active { display: block !important; height: auto !important; }
+    #screen-summary .spend-head { padding: 0 0 8px; }
+    #screen-summary .spend-body { height: auto !important; overflow: visible !important; padding: 0; }
+    .sum-trip { margin-top: 0; }
+    .sum-trip-name { color: var(--forest-800) !important; }
+    .sum-trip-meta, .st-label, .spend-none, .sum-stat span { color: var(--slate-500) !important; }
+    .sum-stat { background: #fff !important; box-shadow: inset 0 0 0 1px var(--slate-200) !important; }
+    .sum-stat b { color: var(--forest-800) !important; }
+    .stbl { box-shadow: inset 0 0 0 1px var(--slate-200); }
+    /* Keep a stop, and a whole day where it fits, from being split across pages. */
+    .sum-day, .strow { break-inside: avoid; page-break-inside: avoid; }
+    .st-label { break-after: avoid; page-break-after: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -1826,6 +1910,20 @@
     <div class="spend-body" id="pack-body"></div>
   </section>
 
+  <section class="screen" id="screen-summary" aria-labelledby="sum-title">
+    <div class="spend-head">
+      <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div><h1 class="tbar-label" id="sum-title">Summary</h1></div>
+      <div class="sum-trip">
+        <span class="trip-thumb" id="sum-thumb" aria-hidden="true"></span>
+        <div class="sum-trip-body">
+          <div class="sum-trip-name" id="sum-trip-name"></div>
+          <div class="sum-trip-meta" id="sum-trip-meta"></div>
+        </div>
+      </div>
+    </div>
+    <div class="spend-body" id="sum-body"></div>
+  </section>
+
   <!-- Asks for the trip PIN before a protected action (cover photo now; end and delete trip later). -->
   <div class="sheet" id="pinask-sheet" hidden>
     <div class="sheet-scrim" id="pinask-scrim"></div>
@@ -1970,7 +2068,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10a5.5 5.5 0 0 1 11 0v9a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 19z"/><path d="M9.5 4.8V3.5h5v1.3"/><path d="M9.5 14h5v3.5h-5z"/></svg>
       Pack
     </button>
-    <button class="pn-item is-inert" type="button" data-nav="summary" aria-disabled="true">
+    <button class="pn-item" type="button" data-nav="summary">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>
       Summary
     </button>
@@ -2076,6 +2174,7 @@
     // computed from fresh rows.
     if (name === "spend") openSpend();
     if (name === "pack") openPack();
+    if (name === "summary") openSummary();
   }
 
   $("pill-nav").addEventListener("click", function (e) {
@@ -2341,6 +2440,8 @@
   var FALLBACK_MS = 60000;
   var LIVE_DEBOUNCE_MS = 400;
   var SEQ_TOTAL_MS = 2200;
+
+  var PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
   // Hand-built 24px icons, 2px stroke, round caps.
   var ICON_PATHS = {
@@ -3540,6 +3641,7 @@
         if (current.id === "screen-trail" && T.ready && !T.animating) renderDay();
         else if (current.id === "screen-spend" && spendTripId === String(tripId)) renderSpend();
         else if (current.id === "screen-pack" && packTripId === String(tripId)) renderPacking();
+        else if (current.id === "screen-summary" && sumTripId === String(tripId)) renderSummary();
       }, function () {});
     }, LIVE_DEBOUNCE_MS);
   }
@@ -3562,6 +3664,7 @@
     if (document.hidden || !live.channel) return;
     if (current && current.id === "screen-spend") loadExpenses();
     else if (current && current.id === "screen-pack") loadPacking();
+    else if (current && current.id === "screen-summary") loadSummary();
     else refreshDay();
   });
 
@@ -3649,7 +3752,8 @@
     });
   }
 
-  function renderSpend() {
+  // Totals in one place: Spend and Summary must never disagree about the money.
+  function spendTotals() {
     var exps = T.expenses || [];
     var n = T.members.length;
     var paidBy = {}, total = 0;
@@ -3659,26 +3763,19 @@
       total += a;
       paidBy[k] = (paidBy[k] || 0) + a;
     });
+    return { exps: exps, n: n, paidBy: paidBy, total: total, share: n ? total / n : 0 };
+  }
 
-    $("spend-total").textContent = fmtMoney(total);
-    $("spend-sub").textContent = exps.length
-      ? (n ? fmtMoney(total / n) + " each · " : "") + exps.length + (exps.length === 1 ? " expense" : " expenses")
-      : "No expenses yet";
-
-    var plus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    var ended = isEnded();
-    var addTop = ended ? '' : '<button class="exp-addtop" type="button" data-exp-add>' + plus + 'Add expense</button>';
-
-    // One row per person: what they paid, and where they stand against an equal share.
-    // Balance = paid minus an unrounded equal share, rounded only for display; rounded
-    // balances may not sum to zero on awkward totals, and nothing is adjusted (Session E).
-    var share = n ? total / n : 0;
-    var crew = '<div class="st-label"><span>Crew</span></div>' +
+  // One row per person: what they paid, and where they stand against an equal share.
+  // Balance = paid minus an unrounded equal share, rounded only for display; rounded
+  // balances may not sum to zero on awkward totals, and nothing is adjusted (Session E).
+  function crewTableHtml(t) {
+    return '<div class="st-label"><span>Crew</span></div>' +
       '<div class="stbl"><div class="stbl-head"><span class="st-main"></span>' +
         '<span class="st-col">Paid</span><span class="st-col">Balance</span></div>' +
       T.members.map(function (m) {
-        var paid = paidBy[String(m.id)] || 0;
-        var v = Math.round(paid - share);
+        var paid = t.paidBy[String(m.id)] || 0;
+        var v = Math.round(paid - t.share);
         var txt = v > 0 ? "+" + fmtMoney(v) : v < 0 ? "−" + fmtMoney(-v) : fmtMoney(0);
         var cls = v > 0 ? " is-pos" : v < 0 ? " is-neg" : " is-zero";
         return '<div class="strow">' + avatarHtml(m, "") +
@@ -3686,21 +3783,37 @@
           '<span class="st-col">' + esc(fmtMoney(paid)) + '</span>' +
           '<span class="st-col' + cls + '">' + esc(txt) + '</span></div>';
       }).join("") + '</div>';
+  }
 
-    var list = '<div class="st-label"><span>Expenses</span></div>' +
-      (exps.length ? '<div class="stbl">' + exps.map(function (e) {
-        return '<div class="strow' + (ended ? '' : ' is-tap') + '" data-exp="' + esc(e.id) + '">' +
-          '<div class="st-main"><div class="st-name">' + esc(e.title) + '</div>' +
-          '<div class="st-sub">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
-          '<span class="st-col">' + esc(fmtMoney(e.amount)) + '</span></div>';
-      }).join("") + '</div>' : '<div class="spend-none">Nothing spent yet.</div>');
+  // tappable: Spend opens the expense sheet on a tap; Summary is read-only.
+  function expenseTableHtml(exps, tappable) {
+    if (!exps.length) return '<div class="spend-none">Nothing spent yet.</div>';
+    return '<div class="stbl">' + exps.map(function (e) {
+      return '<div class="strow' + (tappable ? ' is-tap' : '') + '"' +
+        (tappable ? ' data-exp="' + esc(e.id) + '"' : '') + '>' +
+        '<div class="st-main"><div class="st-name">' + esc(e.title) + '</div>' +
+        '<div class="st-sub">' + esc(memberName(e.payer_id)) + ' · ' + esc(spentLabel(e.spent_at)) + '</div></div>' +
+        '<span class="st-col">' + esc(fmtMoney(e.amount)) + '</span></div>';
+    }).join("") + '</div>';
+  }
 
+  function renderSpend() {
+    var t = spendTotals();
+
+    $("spend-total").textContent = fmtMoney(t.total);
+    $("spend-sub").textContent = t.exps.length
+      ? (t.n ? fmtMoney(t.total / t.n) + " each · " : "") + t.exps.length + (t.exps.length === 1 ? " expense" : " expenses")
+      : "No expenses yet";
+
+    var ended = isEnded();
+    var addTop = ended ? '' : '<button class="exp-addtop" type="button" data-exp-add>' + PLUS_SVG + 'Add expense</button>';
+    var list = '<div class="st-label"><span>Expenses</span></div>' + expenseTableHtml(t.exps, !ended);
     var addBottom =
       '<button class="tl-add" type="button" data-exp-add>' +
-        '<span class="tl-add-icon">' + plus + '</span>Add expense' +
+        '<span class="tl-add-icon">' + PLUS_SVG + '</span>Add expense' +
       '</button>';
 
-    $("spend-body").innerHTML = addTop + crew + list + (ended ? '' : addBottom);
+    $("spend-body").innerHTML = addTop + crewTableHtml(t) + list + (ended ? '' : addBottom);
   }
 
   /* -- Expense sheet -- */
@@ -4136,6 +4249,193 @@
       btn.disabled = false;
       $("pack-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
     });
+  });
+
+  /* ---------- 7. Summary ---------- */
+  // Reads the whole trip in one go and shows it on one page: every day's stops with
+  // who was there and their photos, the money, and the packing list. Writes nothing.
+  // Its own stops and check-ins live in S, so the Trail's day-scoped state is untouched.
+  var S = { stops: [], checkins: [] };
+  var sumToken = 0;
+  var sumTripId = null;
+
+  function openSummary() {
+    if (sumTripId !== String(state.trip.id)) {
+      $("sum-body").innerHTML = '<div class="tl-state">Putting the trip together…</div>';
+    }
+    loadSummary();
+  }
+
+  function loadSummary() {
+    var token = ++sumToken;
+    var tripId = state.trip.id;
+    Promise.all([
+      db.from("members").select("id, name, colour").eq("trip_id", tripId).order("name", { ascending: true }),
+      db.from("stops")
+        .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, note")
+        .eq("trip_id", tripId)
+        .order("stop_at", { ascending: true }),
+      db.from("expenses").select("id, payer_id, title, amount, spent_at")
+        .eq("trip_id", tripId).order("spent_at", { ascending: false }),
+      db.from("packing").select("id, item, packed, packed_by, added_by")
+        .eq("trip_id", tripId).order("created_at", { ascending: true }),
+      db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
+        .eq("trip_id", tripId).order("created_at", { ascending: true }),
+      db.from("trips").select("*").eq("id", tripId)
+    ]).then(function (r) {
+      if (token !== sumToken) return;
+      if (r[0].error || r[1].error) { sumError(); return; }
+      if (!r[5].error) {
+        var row = (r[5].data || [])[0];
+        if (!row) { tripGone(); return; }
+        applyTripRow(row);
+      }
+      T.members = r[0].data || [];
+      S.stops = r[1].data || [];
+      // The money and the list are the same rows Spend and Pack read, so share them.
+      if (!r[2].error) { T.expenses = r[2].data || []; spendTripId = String(tripId); }
+      if (!r[3].error) { T.packing = r[3].data || []; packTripId = String(tripId); }
+      if (!r[4].error) T.photos = r[4].data || [];
+      if (!S.stops.length) { S.checkins = []; sumTripId = String(tripId); renderSummary(); return; }
+      // Every member's check-ins for the whole trip, not just the day the Trail is showing.
+      return Promise.resolve(
+        db.from("checkins").select("stop_id, member_id").in("stop_id", S.stops.map(function (s) { return s.id; }))
+      ).then(function (res) {
+        if (token !== sumToken) return;
+        S.checkins = res.error ? [] : (res.data || []);
+        sumTripId = String(tripId);
+        renderSummary();
+      });
+    }).catch(function () {
+      if (token === sumToken) sumError();
+    });
+  }
+
+  function sumError() {
+    $("sum-body").innerHTML = '<div class="tl-state">Couldn\'t build the summary. Check your connection.' +
+      '<br><button type="button" id="retry-sum">Try again</button></div>';
+    $("retry-sum").addEventListener("click", function () {
+      $("sum-body").innerHTML = '<div class="tl-state">Putting the trip together…</div>';
+      loadSummary();
+    });
+  }
+
+  // Everyone who marked this stop done, in the crew's own order.
+  function sumWho(stopId) {
+    var sid = String(stopId), ids = {};
+    S.checkins.forEach(function (c) { if (String(c.stop_id) === sid) ids[String(c.member_id)] = true; });
+    return T.members.filter(function (m) { return ids[String(m.id)]; });
+  }
+
+  function sumPhotosHtml(s, pics) {
+    if (!pics.length) return "";
+    // Real <img> rather than a CSS background, so the photos come out when printed.
+    return '<div class="sum-photos">' + pics.slice(0, 3).map(function (p, i) {
+      return '<button class="sum-photo" type="button" data-photo-stop="' + esc(s.id) + '" data-photo-idx="' + i + '"' +
+        ' aria-label="Photo ' + (i + 1) + ' of ' + pics.length + '">' +
+        '<img src="' + esc(photoUrl(p.thumb_path)) + '" alt="" loading="lazy"></button>';
+    }).join("") + (pics.length > 3 ? '<span class="sum-more">+' + (pics.length - 3) + '</span>' : '') + '</div>';
+  }
+
+  function sumStopRow(s) {
+    var who = sumWho(s.id);
+    var pics = photosFor(s.id);
+    var sub = !who.length ? "No one marked this done"
+      : (who.length === T.members.length && T.members.length > 1)
+        ? "Everyone" : who.map(function (m) { return m.name; }).join(", ");
+    if (pics.length) sub += " · " + pics.length + (pics.length === 1 ? " photo" : " photos");
+    return '<div class="strow is-top">' +
+      '<span class="sum-ic' + (who.length ? ' is-done' : '') + '">' + iconSvg(iconFor(s)) + '</span>' +
+      '<div class="st-main">' +
+        '<div class="st-name">' + esc(s.title) + '</div>' +
+        '<div class="st-sub">' + esc(sub) + '</div>' +
+        (s.note ? '<p class="sum-note">' + esc(s.note) + '</p>' : '') +
+        sumPhotosHtml(s, pics) +
+      '</div>' +
+      '<span class="sum-when">' + esc(timeOf(s.stop_at)) + '</span>' +
+    '</div>';
+  }
+
+  function renderSummary() {
+    var trip = state.trip;
+    if (!trip) return;
+    var stops = S.stops || [];
+
+    // Header: cover, name, dates, and whether the trip is still running.
+    var thumb = $("sum-thumb");
+    if (trip.cover_url) {
+      thumb.innerHTML = "";
+      thumb.style.backgroundImage = cssUrl(trip.cover_url);
+    } else {
+      thumb.style.backgroundImage = "";
+      thumb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20L9.5 8l4 7 2.5-4L21 20z"/></svg>';
+    }
+    $("sum-trip-name").textContent = trip.name;
+    $("sum-trip-meta").textContent = [
+      formatRange(trip.start_date, trip.end_date),
+      isEnded() ? "Ended" : "Live",
+      T.members.length ? numWord(T.members.length) + " of us" : ""
+    ].filter(Boolean).join(" · ");
+
+    var days = [], seen = {};
+    stops.forEach(function (s) { var d = dayOf(s); if (d && !seen[d]) { seen[d] = true; days.push(d); } });
+    days.sort();
+
+    var visited = stops.filter(function (s) { return sumWho(s.id).length > 0; }).length;
+    var t = spendTotals();
+    var photoCount = (T.photos || []).length;
+    var packList = T.packing || [];
+    var packedN = packList.filter(function (p) { return p.packed; }).length;
+
+    var stats = '<div class="sum-stats">' +
+      '<div class="sum-stat"><b>' + days.length + '</b><span>Days</span></div>' +
+      '<div class="sum-stat"><b>' + visited + '/' + stops.length + '</b><span>Stops</span></div>' +
+      '<div class="sum-stat"><b>' + esc(fmtMoney(Math.round(t.total))) + '</b><span>Spend</span></div>' +
+      '<div class="sum-stat"><b>' + photoCount + '</b><span>Photos</span></div>' +
+    '</div>';
+
+    var printBtn = '<button class="exp-addtop sum-print" type="button" data-sum-print>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M7 9V3.5h10V9"/><path d="M7 18H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>' +
+      '<path d="M7 14h10v6.5H7z"/></svg>Save as PDF</button>';
+
+    var body = stops.length
+      ? days.map(function (d, i) {
+          var list = stops.filter(function (s) { return dayOf(s) === d; });
+          var doneN = list.filter(function (s) { return sumWho(s.id).length > 0; }).length;
+          return '<div class="sum-day">' +
+            '<div class="st-label"><span>Day ' + (i + 1) + ' · ' + esc(dayLabel(d)) + '</span>' +
+              '<span>' + doneN + ' of ' + list.length + '</span></div>' +
+            '<div class="stbl">' + list.map(sumStopRow).join("") + '</div></div>';
+        }).join("")
+      : '<div class="tl-state sum-empty">No stops on this trip yet.</div>';
+
+    var money = '<div class="st-label"><span>Money</span><span>' + esc(fmtMoney(t.total)) + ' total</span></div>' +
+      (t.n ? crewTableHtml(t) : '') +
+      '<div class="st-label"><span>Expenses</span><span>' + t.exps.length + '</span></div>' +
+      expenseTableHtml(t.exps, false);
+
+    var pack = '<div class="st-label"><span>Packing</span><span>' + packedN + ' of ' + packList.length + '</span></div>' +
+      (packList.length
+        ? '<div class="stbl">' + packList.map(function (p) {
+            var by = p.packed
+              ? (p.packed_by ? "Packed by " + memberName(p.packed_by) : "Packed")
+              : (p.added_by ? "Added by " + memberName(p.added_by) : "Not packed yet");
+            return '<div class="strow"><div class="st-main">' +
+              '<div class="st-name">' + esc(p.item) + '</div>' +
+              '<div class="st-sub">' + esc(by) + '</div></div>' +
+              '<span class="st-col' + (p.packed ? ' is-pos' : ' is-zero') + '">' + (p.packed ? "Packed" : "—") + '</span></div>';
+          }).join("") + '</div>'
+        : '<div class="spend-none">Nothing on the list.</div>');
+
+    $("sum-body").innerHTML = stats + printBtn + body + money + pack + printBtn +
+      '<div class="sum-foot-note">Save as PDF opens your phone\'s own print sheet — pick “Save as PDF” there.</div>';
+  }
+
+  $("sum-body").addEventListener("click", function (e) {
+    var tile = e.target.closest("[data-photo-stop]");
+    if (tile) { openViewer(tile.getAttribute("data-photo-stop"), +tile.getAttribute("data-photo-idx")); return; }
+    if (e.target.closest("[data-sum-print]")) window.print();
   });
 
   /* ---------- Trip: create and edit ---------- */
@@ -4615,6 +4915,7 @@
     if (current.id === "screen-trail" && T.ready && !T.animating) renderDay();
     else if (current.id === "screen-spend" && spendTripId === String(state.trip.id)) renderSpend();
     else if (current.id === "screen-pack" && packTripId === String(state.trip.id)) renderPacking();
+    else if (current.id === "screen-summary" && sumTripId === String(state.trip.id)) renderSummary();
   }
 
   function rpcError(res, fallback) {
@@ -4747,6 +5048,7 @@
       loadPhotos().then(function () {
         if (!$("viewer").hidden) return;
         if (!$("add-sheet").hidden) { if (sheetMode === "edit") renderSheetPhotos(); return; }
+        if (current && current.id === "screen-summary") { renderSummary(); return; }
         if (current && current.id === "screen-trail" && T.ready && !T.animating) renderDay();
       });
     }, LIVE_DEBOUNCE_MS);
@@ -4931,6 +5233,7 @@
       if (!left) closeViewer();
       else { vw.idx = vw.idx % left; renderViewer(); }
       if (!$("add-sheet").hidden && sheetMode === "edit") renderSheetPhotos();
+      if (current && current.id === "screen-summary") renderSummary();
       renderDay();
     }, function () {
       btn.disabled = false;
