@@ -238,20 +238,23 @@
     display: flex;
     align-items: center;
     gap: 14px;
+    width: 100%;
     margin-top: 12px;
     padding: 16px 18px;
-    border: 1.5px dashed var(--slate-300);
+    border: 1.5px dashed var(--forest-200);
     border-radius: var(--r-tile);
-    background: rgba(255,255,255,.5);
-    color: var(--slate-400);
-    cursor: not-allowed;
-    user-select: none;
+    background: rgba(255,255,255,.6);
+    color: var(--forest-600);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
+  .new-trip:hover { border-color: var(--forest-300); background: #fff; }
   .new-trip-icon {
     width: 36px;
     height: 36px;
     border-radius: 12px;
-    background: var(--slate-100);
+    background: var(--forest-100);
     display: grid;
     place-items: center;
     flex: none;
@@ -506,6 +509,99 @@
     cursor: pointer;
   }
   .trail-switch svg { width: 15px; height: 15px; }
+  .trail-edit {
+    position: absolute;
+    top: max(16px, calc(env(safe-area-inset-top) + 6px));
+    left: 16px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px 7px 10px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--forest-800-88);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+    color: var(--white);
+    font: 700 12px var(--font-body);
+    cursor: pointer;
+  }
+  .trail-edit svg { width: 15px; height: 15px; }
+
+  /* ---------- Trip create / edit (light screen, like the launch screens) ---------- */
+  .tf { display: block; margin-bottom: 16px; }
+  .tf-l { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--slate-500); }
+  .tf-l i { font-style: normal; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--slate-400); }
+  .tf-i {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid var(--slate-200);
+    border-radius: var(--r-tile);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+    color: var(--forest-800);
+    font: 600 15px var(--font-body);
+  }
+  .tf-i:focus { outline: 0; border-color: var(--forest-500); }
+  .tf-row { display: flex; gap: 12px; }
+  .tf-row .tf { flex: 1; min-width: 0; }
+  .tf-pin { font-family: var(--font-head); font-size: 20px; letter-spacing: .4em; }
+  .crew-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .crew-list:empty { display: none; }
+  .crew-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 12px;
+    border: 1.5px solid transparent;
+    border-radius: var(--r-tile);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+  }
+  .crew-row:focus-within { border-color: var(--forest-300); }
+  .crew-row .swatch { width: 22px; height: 22px; }
+  .crew-name {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--forest-800);
+    font: 600 15px var(--font-body);
+  }
+  .crew-name:focus { outline: 0; }
+  .crew-tag { flex: none; padding: 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--forest-500); }
+  .crew-x {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--slate-100);
+    color: var(--slate-500);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .crew-x svg { width: 14px; height: 14px; }
+  .crew-add { display: flex; gap: 8px; }
+  .crew-add .tf-i { flex: 1; min-width: 0; }
+  .crew-add-btn {
+    flex: none;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--forest-600);
+    color: var(--white);
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+  .te-msg { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--terra-600); }
+  .te-msg:empty { display: none; }
   .trail-photo {
     position: absolute;
     top: 0; left: 0; right: 0;
@@ -1149,8 +1245,10 @@
     /* Trail: day tabs slide, bars fill, route draws, avatars pop */
     .day-thumb { transition: transform .45s var(--ease-spring), width .45s var(--ease-spring); }
     .day-thumb.no-anim { transition: none; }
-    .trail-switch { transition: transform .35s var(--ease-spring); }
-    .trail-switch:active { transform: scale(.94); }
+    .trail-switch, .trail-edit { transition: transform .35s var(--ease-spring); }
+    .trail-switch:active, .trail-edit:active { transform: scale(.94); }
+    .new-trip { transition: transform .35s var(--ease-spring), border-color .2s ease, background-color .2s ease; }
+    .new-trip:active { transform: scale(.98); }
     .widget-fill { transition: width .8s var(--ease-spring); }
     .tl-bar span { transition: width .6s var(--ease-spring); }
 
@@ -1279,13 +1377,40 @@
     <h1 id="trips-title">Pick your trip</h1>
     <p class="lede">Choose the trip your crew is on.</p>
     <div class="trip-list" id="trip-list" aria-live="polite"></div>
-    <div class="new-trip" aria-disabled="true">
+    <button class="new-trip" type="button" id="new-trip">
       <span class="new-trip-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </span>
       <span class="new-trip-label">Start a new trip</span>
-      <span class="soon">Coming soon</span>
+    </button>
+  </section>
+
+  <!-- Trip: create / edit, one screen in two modes -->
+  <section class="screen" id="screen-tripedit" aria-labelledby="te-title">
+    <button class="back" type="button" id="te-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      <span id="te-back-label">Trips</span>
+    </button>
+    <h1 id="te-title">New trip</h1>
+    <label class="tf"><span class="tf-l">Trip name</span>
+      <input class="tf-i" type="text" id="te-name" maxlength="60" placeholder="Munnar"></label>
+    <div class="tf-row">
+      <label class="tf"><span class="tf-l">Starts <i id="te-start-opt">optional</i></span>
+        <input class="tf-i" type="date" id="te-start"></label>
+      <label class="tf"><span class="tf-l">Ends <i id="te-end-opt">optional</i></span>
+        <input class="tf-i" type="date" id="te-end"></label>
     </div>
+    <label class="tf"><span class="tf-l">4-digit PIN</span>
+      <input class="tf-i tf-pin" type="text" id="te-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
+    <div class="tf"><span class="tf-l">Crew</span>
+      <div class="crew-list" id="te-crew"></div>
+      <div class="crew-add">
+        <input class="tf-i" type="text" id="te-person" maxlength="30" placeholder="Your name first" aria-label="Add a person">
+        <button class="crew-add-btn" type="button" id="te-person-add">Add</button>
+      </div>
+    </div>
+    <div class="te-msg" id="te-msg" role="alert"></div>
+    <button class="btn-primary" type="button" id="te-save">Create trip</button>
   </section>
 
   <!-- 2. PIN -->
@@ -1346,11 +1471,15 @@
   <!-- 4. Trail -->
   <section class="screen" id="screen-trail" aria-labelledby="trail-title">
     <div class="trail-head">
+      <button class="trail-edit" type="button" id="trail-edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>
+        Edit
+      </button>
       <button class="trail-switch" type="button" id="trail-switch">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h12l-3-3"/><path d="M20 16H8l3 3"/></svg>
         Switch
       </button>
-      <div class="trail-photo" id="trail-photo" aria-hidden="true"><span>Munnar tea estate photo</span></div>
+      <div class="trail-photo" id="trail-photo" aria-hidden="true"><span>Trip photo</span></div>
       <div class="trail-fade" aria-hidden="true"></div>
       <div class="trail-head-inner">
         <div class="trail-eyebrow">Trail</div>
@@ -1926,7 +2055,7 @@
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
   var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, expDebounce: null,
-    packDebounce: null, tick: null };
+    packDebounce: null, membersDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -2373,6 +2502,10 @@
 
   $("trail-switch").addEventListener("click", function () {
     openWho();
+  });
+
+  $("trail-edit").addEventListener("click", function () {
+    openTripEdit();
   });
 
   window.addEventListener("resize", function () {
@@ -2904,6 +3037,7 @@
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, stopsSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "expenses" }, expensesSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "packing" }, packingSoon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "members" }, membersSoon)
       .subscribe(function (status) {
         if (status === "SUBSCRIBED") { stopFallback(); refreshDay(); }
         else startFallback();
@@ -2946,6 +3080,28 @@
     }, LIVE_DEBOUNCE_MS);
   }
 
+  // Someone renamed or added a person on another phone: refresh the names on
+  // whichever trip screen is showing. Skipped while a sheet is open.
+  function membersSoon() {
+    if (live.membersDebounce) clearTimeout(live.membersDebounce);
+    live.membersDebounce = setTimeout(function () {
+      live.membersDebounce = null;
+      if (!state.trip || document.hidden) return;
+      var tripId = state.trip.id;
+      Promise.resolve(
+        db.from("members").select("id, name, colour").eq("trip_id", tripId).order("name", { ascending: true })
+      ).then(function (r) {
+        if (r.error || !state.trip || String(state.trip.id) !== String(tripId)) return;
+        T.members = r.data || [];
+        var anySheet = Array.prototype.some.call(document.querySelectorAll(".sheet"), function (sh) { return !sh.hidden; });
+        if (anySheet || !current) return;
+        if (current.id === "screen-trail" && T.ready && !T.animating) renderDay();
+        else if (current.id === "screen-spend" && spendTripId === String(tripId)) renderSpend();
+        else if (current.id === "screen-pack" && packTripId === String(tripId)) renderPacking();
+      }, function () {});
+    }, LIVE_DEBOUNCE_MS);
+  }
+
   function stopLive() {
     stopFallback();
     if (live.tick) { clearInterval(live.tick); live.tick = null; }
@@ -2953,6 +3109,7 @@
     if (live.stopsDebounce) { clearTimeout(live.stopsDebounce); live.stopsDebounce = null; }
     if (live.expDebounce) { clearTimeout(live.expDebounce); live.expDebounce = null; }
     if (live.packDebounce) { clearTimeout(live.packDebounce); live.packDebounce = null; }
+    if (live.membersDebounce) { clearTimeout(live.membersDebounce); live.membersDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
   }
 
@@ -3535,6 +3692,233 @@
       btn.disabled = false;
       $("pack-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
     });
+  });
+
+  /* ---------- Trip: create and edit ---------- */
+  // One screen, two modes, like the stop sheet. Create starts from the trip picker,
+  // edit from the trail header. People can be renamed and added, never removed here:
+  // deleting a member could take their check-ins and expenses with it.
+  // trips.start_date and trips.end_date are NOT NULL in the database (checked Session F).
+  var DATES_REQUIRED = true;
+  var COLOUR_ORDER = ["amber", "blue", "emerald", "violet", "rose"];
+  var te = { mode: "create", backTo: "trips", crew: [], saving: false };   // crew rows: {id|null, name, colour, original}
+
+  function nextColour() {
+    var used = te.crew.map(function (p) { return String(p.colour || "").toLowerCase(); });
+    for (var i = 0; i < COLOUR_ORDER.length; i++) {
+      if (used.indexOf(COLOUR_ORDER[i]) < 0) return COLOUR_ORDER[i];
+    }
+    return COLOUR_ORDER[te.crew.length % COLOUR_ORDER.length];
+  }
+
+  function renderCrew() {
+    var me = state.member ? String(state.member.id) : "";
+    $("te-crew").innerHTML = te.crew.map(function (p, i) {
+      var isMe = te.mode === "edit" && p.id != null && String(p.id) === me;
+      return '<div class="crew-row">' +
+        '<span class="swatch" style="background:' + colourOf(p.colour) + '" aria-hidden="true"></span>' +
+        '<input class="crew-name" type="text" maxlength="30" data-crew="' + i + '" value="' + esc(p.name) + '"' +
+          ' aria-label="Name of person ' + (i + 1) + '">' +
+        (isMe ? '<span class="crew-tag">You</span>' : '') +
+        (p.id == null
+          ? '<button class="crew-x" type="button" data-crew-x="' + i + '" aria-label="Remove ' + esc(p.name) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+          : '') +
+        '</div>';
+    }).join("");
+    $("te-person").placeholder = te.crew.length ? "Add a name" : "Your name first";
+  }
+
+  // Adds a typed name to the crew list. Returns false (and says why) if it can't.
+  function addPerson(raw) {
+    var name = String(raw || "").trim();
+    var msg = $("te-msg");
+    if (!name) return false;
+    var clash = te.crew.some(function (p) { return p.name.trim().toLowerCase() === name.toLowerCase(); });
+    if (clash) { msg.textContent = name + " is already on the list"; return false; }
+    te.crew.push({ id: null, name: name, colour: nextColour(), original: null });
+    msg.textContent = "";
+    $("te-person").value = "";
+    renderCrew();
+    return true;
+  }
+
+  function resetTripForm() {
+    $("te-msg").textContent = "";
+    $("te-person").value = "";
+    $("te-save").disabled = false;
+    te.saving = false;
+    $("te-start-opt").hidden = DATES_REQUIRED;
+    $("te-end-opt").hidden = DATES_REQUIRED;
+  }
+
+  function openTripCreate() {
+    te.mode = "create";
+    te.backTo = "trips";
+    te.crew = [];
+    resetTripForm();
+    $("te-title").textContent = "New trip";
+    $("te-back-label").textContent = "Trips";
+    $("te-save").textContent = "Create trip";
+    $("te-name").value = "";
+    $("te-start").value = "";
+    $("te-end").value = "";
+    $("te-pin").value = "";
+    renderCrew();
+    show("tripedit");
+    setTimeout(function () { $("te-name").focus(); }, 50);
+  }
+
+  function openTripEdit() {
+    var t = state.trip;
+    te.mode = "edit";
+    te.backTo = "trail";
+    te.crew = T.members.map(function (m) {
+      return { id: m.id, name: m.name, colour: m.colour, original: m.name };
+    });
+    resetTripForm();
+    $("te-title").textContent = "Edit trip";
+    $("te-back-label").textContent = "Trail";
+    $("te-save").textContent = "Save changes";
+    $("te-name").value = t.name || "";
+    $("te-start").value = t.start_date ? String(t.start_date).slice(0, 10) : "";
+    $("te-end").value = t.end_date ? String(t.end_date).slice(0, 10) : "";
+    $("te-pin").value = t.pin != null ? String(t.pin).trim() : "";
+    renderCrew();
+    show("tripedit");
+  }
+
+  $("new-trip").addEventListener("click", openTripCreate);
+
+  $("te-back").addEventListener("click", function () {
+    show(te.backTo);
+  });
+
+  $("te-pin").addEventListener("input", function () {
+    var v = this.value.replace(/\D/g, "").slice(0, 4);
+    if (v !== this.value) this.value = v;
+  });
+
+  $("te-person-add").addEventListener("click", function () {
+    addPerson($("te-person").value);
+    $("te-person").focus();
+  });
+  $("te-person").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); addPerson(this.value); }
+  });
+
+  // Names are edited in place; no re-render, so the cursor stays where it is.
+  $("te-crew").addEventListener("input", function (e) {
+    var el = e.target.closest("[data-crew]");
+    if (el) te.crew[+el.getAttribute("data-crew")].name = el.value;
+  });
+  $("te-crew").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-crew-x]");
+    if (!b) return;
+    te.crew.splice(+b.getAttribute("data-crew-x"), 1);
+    renderCrew();
+  });
+
+  $("te-save").addEventListener("click", function () {
+    if (te.saving) return;
+    var btn = $("te-save"), msg = $("te-msg");
+    // A name typed in the add box but never added still counts.
+    var pending = $("te-person").value.trim();
+    if (pending && !addPerson(pending)) return;
+
+    var name = $("te-name").value.trim();
+    var start = $("te-start").value, end = $("te-end").value;
+    var pin = $("te-pin").value.trim();
+    if (!name) { msg.textContent = "Give the trip a name"; return; }
+    if (DATES_REQUIRED && (!start || !end)) { msg.textContent = "Pick the start and end dates"; return; }
+    if (start && end && end < start) { msg.textContent = "The end date is before the start date"; return; }
+    if (!/^\d{4}$/.test(pin)) { msg.textContent = "The PIN needs 4 digits"; return; }
+    var crew = te.crew.map(function (p) {
+      return { id: p.id, name: String(p.name || "").trim(), colour: p.colour, original: p.original };
+    });
+    if (!crew.length) { msg.textContent = "Add at least one person"; return; }
+    if (crew.some(function (p) { return !p.name; })) { msg.textContent = "Every person needs a name"; return; }
+    var seen = {}, dup = null;
+    crew.forEach(function (p) { var k = p.name.toLowerCase(); if (seen[k]) dup = p.name; seen[k] = true; });
+    if (dup) { msg.textContent = "Two people are called " + dup; return; }
+
+    var tripFields = { name: name, start_date: start || null, end_date: end || null, pin: pin };
+    te.saving = true;
+    msg.textContent = "";
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+
+    function restoreBtn() {
+      te.saving = false;
+      btn.disabled = false;
+      btn.textContent = te.mode === "edit" ? "Save changes" : "Create trip";
+    }
+    function fail(prefix, res) {
+      restoreBtn();
+      var why = (res && res.error && res.error.message) ? res.error.message : "Check your connection.";
+      msg.textContent = prefix + why;
+    }
+
+    // Writes renames and new people for an existing trip. Resolves true, or the failing response.
+    function saveCrew(tripId) {
+      var renames = crew.filter(function (p) { return p.id != null && p.name !== p.original; });
+      var adds = crew.filter(function (p) { return p.id == null; });
+      return Promise.all(renames.map(function (p) {
+        return Promise.resolve(db.from("members").update({ name: p.name }).eq("id", p.id));
+      })).then(function (results) {
+        var bad = results.filter(function (r) { return r.error; })[0];
+        if (bad) return bad;
+        if (!adds.length) return true;
+        return Promise.resolve(
+          db.from("members").insert(adds.map(function (p) {
+            return { trip_id: tripId, name: p.name, colour: p.colour };
+          })).select()
+        ).then(function (r) { return r.error ? r : true; });
+      });
+    }
+
+    if (te.mode === "create") {
+      Promise.resolve(db.from("trips").insert(tripFields).select()).then(function (res) {
+        if (res.error || !res.data || !res.data[0]) { fail("Couldn't create the trip: ", res); return; }
+        var trip = res.data[0];
+        state.trips.push(trip);
+        renderTrips();
+        return saveCrew(trip.id).then(function (result) {
+          if (result !== true) {
+            // The trip exists but its people don't: carry on as an edit, so saving again
+            // adds the people to this trip rather than creating a second one.
+            state.trip = trip;
+            te.mode = "edit";
+            $("te-title").textContent = "Edit trip";
+            $("te-back-label").textContent = "Trips";
+            fail("The trip was made, but the crew wasn't saved: ", result);
+            return;
+          }
+          restoreBtn();
+          state.trip = trip;
+          state.member = null;
+          openWho();
+        });
+      }, function (err) { fail("Couldn't create the trip: ", { error: err }); });
+      return;
+    }
+
+    var t = state.trip;
+    Promise.resolve(db.from("trips").update(tripFields).eq("id", t.id).select()).then(function (res) {
+      if (res.error) { fail("Couldn't save: ", res); return; }
+      if (!res.data || !res.data.length) { fail("Couldn't save: ", { error: { message: "nothing was changed." } }); return; }
+      Object.assign(t, tripFields);
+      state.trips.forEach(function (x) { if (String(x.id) === String(t.id)) Object.assign(x, tripFields); });
+      renderTrips();
+      return saveCrew(t.id).then(function (result) {
+        if (result !== true) { fail("The trip was saved, but not every name was: ", result); return; }
+        restoreBtn();
+        if (state.member) {
+          var mine = crew.filter(function (p) { return p.id != null && String(p.id) === String(state.member.id); })[0];
+          if (mine) { state.member.name = mine.name; storeSet(MEMBER_KEY, JSON.stringify(state.member)); }
+        }
+        if (state.member) openTrail(); else openWho();
+      });
+    }, function (err) { fail("Couldn't save: ", { error: err }); });
   });
 
   /* ---------- Back buttons ---------- */
