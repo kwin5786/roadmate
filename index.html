@@ -1386,8 +1386,8 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--slate-100);
-    box-shadow: inset 0 0 0 1.5px var(--slate-300);
+    background: var(--white);
+    box-shadow: inset 0 0 0 2.5px var(--slate-400);
     color: transparent;
     display: grid;
     place-items: center;
@@ -1396,6 +1396,22 @@
   .pack-tick svg { width: 16px; height: 16px; }
   .pack-tick.is-on { background: var(--forest-500); box-shadow: none; color: var(--white); }
   .pack-tick:disabled { opacity: .5; cursor: default; }
+
+  /* Add at the top by typing: ten items in a row shouldn't mean ten pop-ups. */
+  .pack-add-top { display: flex; gap: 8px; margin: 2px 0 12px; }
+  .pack-add-top .fld-i { flex: 1; min-width: 0; }
+  .pack-add-btn {
+    flex: none;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--white);
+    color: var(--forest-800);
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
+  .pack-add-btn:disabled { opacity: .6; cursor: default; }
   .spend-row.is-packed .spend-name { text-decoration: line-through; color: var(--slate-400); }
 
   /* ---------- Add-stop sheet ---------- */
@@ -4197,7 +4213,69 @@
         'Add item' +
       '</button>';
 
-    $("pack-body").innerHTML = toPack + packed + (isEnded() ? '' : addCard);
+    // Typed text and the caret survive a re-render, which realtime can trigger mid-word.
+    var quick = $("pack-quick");
+    var keep = quick ? quick.value : "";
+    var hadFocus = quick && document.activeElement === quick;
+    var caret = hadFocus ? quick.selectionStart : null;
+
+    var addTop = isEnded() ? '' :
+      '<div class="pack-add-top">' +
+        '<input class="fld-i" type="text" id="pack-quick" maxlength="80" placeholder="Add an item" ' +
+          'autocomplete="off" aria-label="Add an item">' +
+        '<button class="pack-add-btn" type="button" id="pack-quick-add">Add</button>' +
+      '</div>';
+
+    $("pack-body").innerHTML = addTop + toPack + packed + (isEnded() ? '' : addCard);
+
+    var box = $("pack-quick");
+    if (box) {
+      if (keep) box.value = keep;
+      if (hadFocus || packFocusQuick) {
+        box.focus();
+        if (caret != null) { try { box.setSelectionRange(caret, caret); } catch (e) {} }
+      }
+      packFocusQuick = false;
+    }
+  }
+
+  // Writes the typed item and leaves the box ready for the next one.
+  var packQuickBusy = false;
+  var packFocusQuick = false;
+  function quickAddItem() {
+    if (packQuickBusy || isEnded()) return;
+    var box = $("pack-quick");
+    if (!box) return;
+    var item = box.value.trim();
+    if (!item) { box.focus(); return; }
+    packQuickBusy = true;
+    box.disabled = true;
+    $("pack-quick-add").disabled = true;
+    Promise.resolve(
+      db.from("packing").insert({
+        trip_id: state.trip.id,
+        item: item,
+        packed: false,
+        added_by: state.member ? state.member.id : null
+      })
+    ).then(function (res) {
+      packQuickBusy = false;
+      if (res.error) {
+        box.disabled = false;
+        $("pack-quick-add").disabled = false;
+        box.focus();
+        packNote("Couldn't save: " + res.error.message);
+        return;
+      }
+      box.value = "";
+      packFocusQuick = true;
+      loadPacking();
+    }, function (err) {
+      packQuickBusy = false;
+      box.disabled = false;
+      $("pack-quick-add").disabled = false;
+      packNote("Couldn't save: " + ((err && err.message) || "Check your connection."));
+    });
   }
 
   // Written first, rendered after: a tick that appeared to land and then sprang
@@ -4268,8 +4346,13 @@
     packDeleteArmed = false;
   }
 
+  $("pack-body").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.id === "pack-quick") { e.preventDefault(); quickAddItem(); }
+  });
+
   $("pack-body").addEventListener("click", function (e) {
     if (isEnded()) return;
+    if (e.target.closest("#pack-quick-add")) { quickAddItem(); return; }
     if (e.target.closest("#pack-add")) { openPackSheet(); return; }
     var tick = e.target.closest("[data-tick]");
     if (tick) { togglePacked(tick.getAttribute("data-tick"), tick); return; }
