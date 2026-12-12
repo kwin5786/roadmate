@@ -793,6 +793,7 @@
     border-radius: var(--r-tile);
     background: var(--white);
     color: var(--slate-700);
+    cursor: pointer;
   }
   .tl-top { display: flex; align-items: center; gap: 10px; }
   .tl-icon {
@@ -864,8 +865,6 @@
     color: var(--slate-600);
     font-variant-numeric: tabular-nums;
   }
-  .tl-msg { margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--terra-600); }
-  .tl-msg:empty { display: none; }
   .tl-crew {
     display: flex;
     align-items: center;
@@ -876,6 +875,9 @@
     border-top: 1px solid var(--slate-100);
   }
   .tl-crew-group { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+  .tl-who { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .tl-who:empty { display: none; }
+  .tl-row.is-ahead .tl-card .av { box-shadow: 0 0 0 2px var(--forest-700); }
   .tl-crew-label {
     font-size: 10px;
     font-weight: 800;
@@ -1001,6 +1003,31 @@
   .tick input { width: 20px; height: 20px; accent-color: var(--forest-300); }
   .sheet-msg { min-height: 18px; font-size: 13px; font-weight: 600; color: var(--amberland-200); }
   .sheet-msg:empty { min-height: 0; }
+  .fld[hidden] { display: none; }
+  .btn-danger {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--terra-500);
+    font: 700 15px var(--font-body);
+    cursor: pointer;
+  }
+  .btn-danger.is-armed { background: var(--terra-600); color: var(--white); }
+  #tl-nudge:empty { display: none; }
+  #tl-nudge button {
+    margin-top: 8px;
+    width: 100%;
+    padding: 11px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--amberland-400);
+    color: var(--forest-900);
+    font: 700 14px var(--font-body);
+    cursor: pointer;
+  }
 
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -1158,6 +1185,8 @@
     @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
     .chip { transition: transform .3s var(--ease-spring); }
     .chip:active { transform: scale(.95); }
+    .tl-card { transition: transform .3s var(--ease-spring); }
+    .tl-row:active .tl-card { transform: scale(.985); }
   }
 </style>
 </head>
@@ -1304,7 +1333,7 @@
       <div class="sheet-scrim" id="add-scrim"></div>
       <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
         <div class="sheet-head">
-          <span class="sheet-title">Add a stop</span>
+          <span class="sheet-title" id="sheet-title">Add a stop</span>
           <button class="sheet-x" type="button" id="add-cancel" aria-label="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
@@ -1325,11 +1354,14 @@
             <input class="fld-i" type="text" id="add-coords" placeholder="10.0889, 77.0595 or a Maps link"></label>
           <label class="fld"><span class="fld-l">Note <i>optional</i></span>
             <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
-          <label class="tick"><input type="checkbox" id="add-done"> <span>We've already done this</span></label>
+          <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
+            <div class="chips" id="who-chips"></div></div>
+          <div id="done-wrap"><label class="tick"><input type="checkbox" id="add-done"> <span>We've already done this</span></label></div>
           <div class="sheet-msg" id="add-msg" role="alert"></div>
         </div>
         <div class="sheet-foot">
           <button class="btn-primary" type="button" id="add-save" style="margin-top:0">Save stop</button>
+          <button class="btn-danger" type="button" id="stop-delete" hidden>Delete this stop</button>
         </div>
       </div>
     </div>
@@ -1652,7 +1684,6 @@
   var WALK_M_PER_H = 5000;
   var FALLBACK_MS = 60000;
   var LIVE_DEBOUNCE_MS = 400;
-  var RETRY_DELAY_MS = 10000;
   var SEQ_TOTAL_MS = 2200;
 
   // Hand-built 24px icons, 2px stroke, round caps.
@@ -1718,8 +1749,7 @@
     animating: false, drawKey: "", popKeys: {}
   };
   var geo = { watchId: null, fix: null, status: "idle" };          // status: idle | ok | off
-  var checkin = { inFlight: false, attempted: new Set(), retryAt: 0, msg: null };
-  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null };
+  var live = { channel: null, timer: null, debounce: null, stopsDebounce: null, tick: null };
 
   function iconSvg(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1749,6 +1779,17 @@
     var initial = Array.from(String(m.name || "?").trim())[0] || "?";
     return '<span class="av' + (extraClass || "") + '" style="background:' + memberVar(m.colour) + '"' +
       ' data-member="' + esc(m.id) + '" title="' + esc(m.name) + '">' + esc(initial.toUpperCase()) + '</span>';
+  }
+
+  function whoHtml(s) {
+    var sid = String(s.id);
+    var ids = new Set();
+    T.checkins.forEach(function (c) { if (String(c.stop_id) === sid) ids.add(String(c.member_id)); });
+    if (!ids.size) return "";
+    var here = T.members.filter(function (m) { return ids.has(String(m.id)); });
+    return '<div class="tl-who"><span class="av-stack" aria-label="Were there: ' +
+      esc(here.map(function (m) { return m.name; }).join(", ")) + '">' +
+      here.map(function (m) { return avatarHtml(m, ""); }).join("") + '</span></div>';
   }
 
   function numWord(n) { return n < NUM_WORDS.length ? NUM_WORDS[n] : String(n); }
@@ -1817,9 +1858,6 @@
   /* -- Loading -- */
   function openTrail() {
     T.ready = false;
-    checkin.attempted = new Set();
-    checkin.msg = null;
-    checkin.retryAt = 0;
     $("trail-title").textContent = state.trip.name;
     $("trail-meta").textContent = formatRange(state.trip.start_date, state.trip.end_date);
     $("trail-daynum").textContent = "";
@@ -2111,10 +2149,10 @@
       var card;
       if (st === "done") {
         card = '<div class="tl-card"><div class="tl-top">' + icon + title +
-          '<span class="pill pill-done">Done</span></div>' + note + '</div>';
+          '<span class="pill pill-done">Done</span></div>' + note + whoHtml(s) + '</div>';
       } else if (st === "ahead") {
         card = '<div class="tl-card"><div class="tl-top">' + icon + title +
-          '<span class="pill pill-ahead">Ahead</span></div>' + note + '</div>';
+          '<span class="pill pill-ahead">Ahead</span></div>' + note + whoHtml(s) + '</div>';
       } else {
         card = activeCardHtml(s, icon, title);
       }
@@ -2130,12 +2168,11 @@
     T.checkins.forEach(function (c) { if (String(c.stop_id) === sid) hereIds.add(String(c.member_id)); });
     var here = [], ahead = [];
     T.members.forEach(function (m) { (hereIds.has(String(m.id)) ? here : ahead).push(m); });
-    var msg = checkin.msg && checkin.msg.stopId === sid ? checkin.msg.text : "";
     return '<div class="tl-card" id="tl-active-card">' +
       '<div class="tl-top">' + icon + title + '<span id="tl-badge-slot"></span></div>' +
       '<div class="tl-bar" aria-hidden="true"><span id="tl-bar-fill"></span></div>' +
       '<div class="tl-dist" id="tl-dist"></div>' +
-      '<div class="tl-msg" id="tl-msg" role="status">' + esc(msg) + '</div>' +
+      '<div id="tl-nudge"></div>' +
       '<div class="tl-crew">' +
         '<div class="tl-crew-group"><span class="tl-crew-label" id="tl-here-label">' + esc(hereLabel(here.length)) + '</span>' +
           '<span class="av-stack" id="tl-here">' + here.map(function (m) {
@@ -2168,6 +2205,10 @@
   /* -- Add a stop -- */
   var addPick = { group: "travel", icon: "car" };
   var addSaving = false;
+  var sheetMode = "add";
+  var editStop = null;
+  var whoPicked = new Set();
+  var deleteArmed = false;
 
   function addGroup(key) {
     return ADD_GROUPS.filter(function (g) { return g.key === key; })[0] || ADD_GROUPS[0];
@@ -2203,6 +2244,14 @@
   });
 
   function openAddSheet() {
+    sheetMode = "add";
+    editStop = null;
+    deleteArmed = false;
+    $("sheet-title").textContent = "Add a stop";
+    $("add-save").textContent = "Save stop";
+    $("who-wrap").hidden = true;
+    $("done-wrap").hidden = false;
+    $("stop-delete").hidden = true;
     var now = new Date();
     $("add-date").value = currentDay() || todayKey();
     $("add-time").value = pad2(now.getHours()) + ":" + pad2(Math.floor(now.getMinutes() / 5) * 5);
@@ -2218,17 +2267,73 @@
     $("add-title").focus();
   }
 
-  function closeAddSheet() {
+  function openStopSheet(stop) {
+    sheetMode = "edit";
+    editStop = stop;
+    deleteArmed = false;
+    $("sheet-title").textContent = "Edit stop";
+    $("add-save").textContent = "Save changes";
+    $("who-wrap").hidden = false;
+    $("done-wrap").hidden = true;
+    var del = $("stop-delete");
+    del.hidden = false;
+    del.textContent = "Delete this stop";
+    del.classList.remove("is-armed");
+    $("add-title").value = stop.title;
+    $("add-date").value = String(stop.day_date || stop.stop_at).slice(0, 10);
+    $("add-time").value = timeOf(stop.stop_at);
+    $("add-note").value = stop.note || "";
+    $("add-coords").value = hasCoords(stop) ? (+stop.lat) + ", " + (+stop.lng) : "";
+    $("add-msg").textContent = "";
+    // Only light an icon chip the picker actually offers; otherwise keep the stored icon_key on save.
+    var g = ADD_GROUPS.filter(function (x) { return x.key === stop.group_key; })[0] || ADD_GROUPS[0];
+    addPick.group = g.key;
+    addPick.icon = g.icons.indexOf(stop.icon_key) >= 0 ? stop.icon_key : null;
+    renderAddPicker();
+    whoPicked = new Set();
+    T.checkins.forEach(function (c) {
+      if (String(c.stop_id) === String(stop.id)) whoPicked.add(String(c.member_id));
+    });
+    renderWhoChips();
+    $("add-sheet").hidden = false;
+  }
+
+  function renderWhoChips() {
+    $("who-chips").innerHTML = T.members.map(function (m) {
+      var on = whoPicked.has(String(m.id));
+      return '<button class="chip' + (on ? ' is-on' : '') + '" type="button" data-member="' + esc(m.id) + '" aria-pressed="' + on + '">' +
+        '<span style="width:16px;height:16px;border-radius:50%;flex:none;background:' + memberVar(m.colour) + '" aria-hidden="true"></span>' +
+        esc(m.name) + '</button>';
+    }).join("");
+  }
+
+  $("who-chips").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-member]");
+    if (!b) return;
+    var id = b.getAttribute("data-member");
+    if (whoPicked.has(id)) whoPicked.delete(id); else whoPicked.add(id);
+    renderWhoChips();
+  });
+
+  function closeSheet() {
     $("add-sheet").hidden = true;
+    deleteArmed = false;
   }
 
   $("tl").addEventListener("click", function (e) {
-    if (e.target.closest("#tl-add")) openAddSheet();
+    if (e.target.closest(".tl-pin")) return;
+    if (e.target.closest("#tl-add")) { openAddSheet(); return; }
+    if (e.target.closest("#tl-nudge")) { if (T.active) openStopSheet(T.active); return; }
+    var row = e.target.closest(".tl-row");
+    if (!row) return;
+    var id = row.getAttribute("data-stop");
+    var s = T.stops.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (s) openStopSheet(s);
   });
-  $("add-cancel").addEventListener("click", closeAddSheet);
-  $("add-scrim").addEventListener("click", closeAddSheet);
+  $("add-cancel").addEventListener("click", closeSheet);
+  $("add-scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !$("add-sheet").hidden) closeAddSheet();
+    if (e.key === "Escape" && !$("add-sheet").hidden) closeSheet();
   });
 
   // {lat, lng, link} | null (empty) | "bad" (text entered, no usable coordinates).
@@ -2266,7 +2371,7 @@
     function restoreBtn() {
       addSaving = false;
       btn.disabled = false;
-      btn.textContent = "Save stop";
+      btn.textContent = sheetMode === "edit" ? "Save changes" : "Save stop";
     }
     function fail(res) {
       restoreBtn();
@@ -2274,18 +2379,76 @@
       $("add-msg").textContent = "Couldn't save: " + why;
     }
 
+    // An untouched location box in edit mode keeps the stored Maps link.
+    var keepLink = null;
+    if (sheetMode === "edit" && loc && !loc.link && editStop.maps_link && hasCoords(editStop)
+        && Math.abs(loc.lat - (+editStop.lat)) < 1e-9
+        && Math.abs(loc.lng - (+editStop.lng)) < 1e-9) keepLink = editStop.maps_link;
+
+    var payload = {
+      title: title,
+      group_key: addPick.group,
+      // null only in edit mode, when the stored icon isn't one the picker offers: keep it as it was.
+      icon_key: addPick.icon != null ? addPick.icon : (editStop ? editStop.icon_key : null),
+      stop_at: date + "T" + time + ":00",
+      lat: loc ? loc.lat : null,
+      lng: loc ? loc.lng : null,
+      maps_link: loc ? (loc.link || keepLink) : null,
+      note: note || null
+    };
+
+    if (sheetMode === "edit") {
+      var stop = editStop;
+      var sid = String(stop.id);
+      var currentIds = [];
+      T.checkins.forEach(function (c) {
+        var mid = String(c.member_id);
+        if (String(c.stop_id) === sid && currentIds.indexOf(mid) < 0) currentIds.push(mid);
+      });
+      var toAdd = Array.from(whoPicked).filter(function (id) { return currentIds.indexOf(id) < 0; });
+      var toRemove = currentIds.filter(function (id) { return !whoPicked.has(id); });
+
+      Promise.resolve(
+        db.from("stops").update(payload).eq("id", stop.id)
+      ).then(function (res) {
+        // Each step resolves to true on success, or to the failing response for fail().
+        if (res.error) return res;
+        if (!toAdd.length) return true;
+        return Promise.resolve(
+          db.from("checkins").upsert(toAdd.map(function (id) {
+            return { stop_id: stop.id, member_id: id, auto: false };
+          }), { onConflict: "stop_id,member_id", ignoreDuplicates: true })
+        ).then(function (r2) {
+          return (r2.error && r2.error.code !== "23505") ? r2 : true;
+        });
+      }).then(function (result) {
+        if (result !== true || !toRemove.length) return result;
+        return Promise.resolve(
+          db.from("checkins").delete().eq("stop_id", stop.id).in("member_id", toRemove)
+        ).then(function (r3) { return r3.error ? r3 : true; });
+      }).then(function (result) {
+        if (result !== true) { fail(result); return; }
+        var celebrate = !!(T.active && String(T.active.id) === sid &&
+          toAdd.indexOf(String(state.member.id)) >= 0 && motionOK() &&
+          String(stop.day_date || stop.stop_at).slice(0, 10) === date);
+        closeSheet();
+        restoreBtn();
+        if (celebrate) {
+          // stop is the live object inside T.stops: apply the saved values so they show at once.
+          Object.keys(payload).forEach(function (k) { stop[k] = payload[k]; });
+          stop.day_date = date;
+          onCheckedIn(stop, true);
+        } else {
+          reloadStops();
+        }
+      }, function (err) {
+        fail({ error: err });
+      });
+      return;
+    }
+
     Promise.resolve(
-      db.from("stops").insert({
-        trip_id: state.trip.id,
-        title: title,
-        group_key: addPick.group,
-        icon_key: addPick.icon,
-        stop_at: date + "T" + time + ":00",
-        lat: loc ? loc.lat : null,
-        lng: loc ? loc.lng : null,
-        maps_link: loc ? loc.link : null,
-        note: note || null
-      }).select()
+      db.from("stops").insert(Object.assign({ trip_id: state.trip.id }, payload)).select()
     ).then(function (res) {
       // Resolves to true on success, or to the failing response so fail() can show its message.
       if (res.error || !res.data || !res.data[0]) return res;
@@ -2293,16 +2456,48 @@
       return Promise.resolve(
         db.from("checkins").insert({ stop_id: res.data[0].id, member_id: state.member.id, auto: false })
       ).then(function (r2) {
-        // 23505 = already checked in: treat as success, exactly as tryCheckin does.
+        // 23505 = already checked in (UNIQUE stop_id, member_id): treat as success.
         return (r2.error && r2.error.code !== "23505") ? r2 : true;
       });
     }).then(function (result) {
       if (result !== true) { fail(result); return; }
-      closeAddSheet();
+      closeSheet();
       restoreBtn();
       reloadStops();
     }, function (err) {
       fail({ error: err });
+    });
+  });
+
+  $("stop-delete").addEventListener("click", function () {
+    if (!editStop) return;
+    var btn = $("stop-delete");
+    if (!deleteArmed) {
+      deleteArmed = true;
+      btn.textContent = "Tap again to delete";
+      btn.classList.add("is-armed");
+      return;
+    }
+    btn.disabled = true;
+    // checkins_stop_id_fkey is ON DELETE CASCADE: the stop's check-ins go with it.
+    Promise.resolve(
+      db.from("stops").delete().eq("id", editStop.id).select()
+    ).then(function (res) {
+      btn.disabled = false;
+      if (res.error) { $("add-msg").textContent = "Couldn't delete: " + res.error.message; return; }
+      if (!res.data || !res.data.length) {
+        // No error but no row back: the delete was blocked (e.g. by row-level security).
+        deleteArmed = false;
+        btn.textContent = "Delete this stop";
+        btn.classList.remove("is-armed");
+        $("add-msg").textContent = "Couldn't delete that stop. Nothing was removed.";
+        return;
+      }
+      closeSheet();
+      reloadStops();
+    }, function (err) {
+      btn.disabled = false;
+      $("add-msg").textContent = "Couldn't delete: " + ((err && err.message) || "Check your connection.");
     });
   });
 
@@ -2341,12 +2536,15 @@
       return;
     }
     var line, tail, d = null, pct = 0;
+    var until = untilText(a.stop_at);
     if (!hasCoords(a)) {
       line = "This stop has no map pin yet"; tail = "no map pin";
+      if (until) { line = until; tail = until; }
     } else if (geo.status === "off") {
       line = "Location off — distances unavailable"; tail = "distance unavailable";
     } else if (!geo.fix) {
       line = "Finding your location…"; tail = "locating…";
+      if (until) { line = until; tail = until; }
     } else {
       d = haversine(geo.fix, pt(a));
       line = fmtDist(d) + " to go · " + walkText(d);
@@ -2363,7 +2561,21 @@
     routeLine.innerHTML = '<b>NEXT STOP</b>' + esc(tail);
     if (distEl) distEl.textContent = line;
     if (bar) bar.style.width = (pct * 100).toFixed(1) + "%";
-    if (d !== null && d <= CHECKIN_RADIUS_M) tryCheckin(a);
+    var nudge = $("tl-nudge");
+    if (nudge) nudge.innerHTML = (d !== null && d <= CHECKIN_RADIUS_M && !isMine(a))
+      ? '<button type="button" id="tl-nudge-btn">You\'re here — mark done?</button>' : "";
+  }
+
+  // "" unless stopAt is in the future; otherwise "in 3d 2h" / "in 2h 15m" / "in 45m" (min "in 1m").
+  function untilText(stopAt) {
+    var t = new Date(stopAt).getTime();
+    if (!stopAt || isNaN(t)) return "";
+    var diff = t - Date.now();
+    if (diff <= 0) return "";
+    var mins = Math.max(1, Math.floor(diff / 60000));
+    if (mins >= 1440) return "in " + Math.floor(mins / 1440) + "d " + Math.floor((mins % 1440) / 60) + "h";
+    if (mins >= 60) return "in " + Math.floor(mins / 60) + "h " + (mins % 60) + "m";
+    return "in " + mins + "m";
   }
 
   function onFix(pos) {
@@ -2396,33 +2608,6 @@
     if (geo.watchId == null) return;
     navigator.geolocation.clearWatch(geo.watchId);
     geo.watchId = null;
-  }
-
-  function tryCheckin(stop) {
-    var id = String(stop.id);
-    if (!state.member || checkin.inFlight || checkin.attempted.has(id) || Date.now() < checkin.retryAt) return;
-    checkin.inFlight = true;
-    checkin.attempted.add(id);
-    Promise.resolve(
-      db.from("checkins").insert({ stop_id: stop.id, member_id: state.member.id })
-    ).then(function (res) {
-      checkin.inFlight = false;
-      // 23505 = UNIQUE(stop_id, member_id): already checked in. Treat as success, silently.
-      if (res.error && res.error.code !== "23505") { failCheckin(id); return; }
-      if (checkin.msg && checkin.msg.stopId === id) checkin.msg = null;
-      onCheckedIn(stop, !res.error);
-    }, function () {
-      checkin.inFlight = false;
-      failCheckin(id);
-    });
-  }
-
-  function failCheckin(id) {
-    checkin.attempted.delete(id);                 // allow a retry on a later fix
-    checkin.retryAt = Date.now() + RETRY_DELAY_MS;
-    checkin.msg = { stopId: id, text: "Couldn't check you in just now. Retrying on your next location update." };
-    var el = $("tl-msg");
-    if (el && T.active && String(T.active.id) === id) el.textContent = checkin.msg.text;
   }
 
   function onCheckedIn(stop, celebrate) {
@@ -2512,6 +2697,7 @@
 
   /* -- Other members' check-ins arriving -- */
   function refreshDay() {
+    if (!$("add-sheet").hidden) return;
     if (!T.ready || T.animating || document.hidden) return;
     var dayIdx = T.dayIdx;
     loadDayCheckins().then(function (r) {
@@ -2535,6 +2721,7 @@
   function startLive() {
     if (live.channel) return;
     startFallback();
+    if (!live.tick) live.tick = setInterval(updateDistance, 60000);
     live.channel = db.channel("roadmate-checkins")
       .on("postgres_changes", { event: "*", schema: "public", table: "checkins" }, refreshSoon)
       .on("postgres_changes", { event: "*", schema: "public", table: "stops" }, stopsSoon)
@@ -2549,6 +2736,7 @@
     if (live.stopsDebounce) clearTimeout(live.stopsDebounce);
     live.stopsDebounce = setTimeout(function () {
       live.stopsDebounce = null;
+      if (!$("add-sheet").hidden) return;
       if (!T.ready || T.animating || document.hidden) return;
       reloadStops();
     }, LIVE_DEBOUNCE_MS);
@@ -2556,6 +2744,7 @@
 
   function stopLive() {
     stopFallback();
+    if (live.tick) { clearInterval(live.tick); live.tick = null; }
     if (live.debounce) { clearTimeout(live.debounce); live.debounce = null; }
     if (live.stopsDebounce) { clearTimeout(live.stopsDebounce); live.stopsDebounce = null; }
     if (live.channel) { db.removeChannel(live.channel); live.channel = null; }
