@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f8f5">
+<!-- Add to Home Screen: opens full-screen with its own icon, no browser bar (C8). -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roadmate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Roadmate</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1304,6 +1312,31 @@
   .st-col.is-neg { color: var(--terra-600); }
   .st-col.is-zero { color: var(--slate-400); }
 
+  /* ---------- Media (dark screen): the group's Drive album, shown by Google ---------- */
+  #screen-media { height: 100vh; height: 100dvh; min-height: 0; }
+  .media-body { padding: 4px 12px 112px; }
+  .media-frame {
+    display: block;
+    width: 100%;
+    height: 68vh;
+    min-height: 340px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--white);
+  }
+  .media-open {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; margin-top: 10px; padding: 12px 16px;
+    border-radius: var(--r-pill);
+    background: var(--glass-14);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+    color: var(--white);
+    font: 700 14px var(--font-body);
+    text-decoration: none;
+  }
+  .media-open svg { width: 16px; height: 16px; }
+  .media-note { margin: 10px 6px 0; font-size: 11.5px; line-height: 1.45; color: var(--glass-70); text-align: center; }
+
   /* ---------- Summary (dark screen; reuses the Spend table classes) ---------- */
   #screen-summary { height: 100vh; height: 100dvh; min-height: 0; }
   .sum-trip { display: flex; align-items: center; gap: 12px; margin-top: 4px; text-align: left; }
@@ -1876,6 +1909,8 @@
     </div>
     <label class="tf"><span class="tf-l">4-digit PIN</span>
       <input class="tf-i tf-pin" type="text" id="te-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
+    <label class="tf"><span class="tf-l">Google Drive album <i>optional</i></span>
+      <input class="tf-i" type="text" id="te-album" placeholder="Paste the Drive folder link"></label>
     <div class="tf"><span class="tf-l">Crew</span>
       <div class="crew-list" id="te-crew"></div>
       <div class="crew-add">
@@ -2002,6 +2037,13 @@
       </div>
     </div>
     <div class="spend-body" id="sum-body"></div>
+  </section>
+
+  <section class="screen" id="screen-media" aria-labelledby="media-title">
+    <div class="spend-head">
+      <div class="tbar"><div class="ticons"><button class="ti" type="button" data-act="home" aria-label="Home: all trips"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></svg></span></button><button class="ti" type="button" data-act="edit" aria-label="Edit trip"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span></button><button class="ti" type="button" data-act="switch" aria-label="Switch person"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M17 8.5h4.5L20 7"/><path d="M21.5 13.5H17l1.5 1.5"/></svg></span></button></div><h1 class="tbar-label" id="media-title">Media</h1></div>
+    </div>
+    <div class="spend-body media-body" id="media-body"></div>
   </section>
 
   <!-- Asks for the trip PIN before a protected action (cover photo now; end and delete trip later). -->
@@ -2185,6 +2227,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>
       Summary
     </button>
+    <button class="pn-item" type="button" data-nav="media">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3 3L15 12l5 5"/></svg>
+      Media
+    </button>
   </nav>
 </main>
 
@@ -2248,7 +2294,7 @@
 
   /* ---------- Screen switching ---------- */
   var current = null;
-  var TRIP_SCREENS = { trail: 1, spend: 1, pack: 1, summary: 1 };
+  var TRIP_SCREENS = { trail: 1, spend: 1, pack: 1, summary: 1, media: 1 };
   // Sheets live at the root, outside every screen (Session E), so a screen change
   // must close every one of them and disarm every two-tap delete. Looped, not
   // listed by id, so a new sheet is covered the moment its markup exists.
@@ -2276,6 +2322,10 @@
     // Dark theme, GPS watch and polling all follow the active screen from here only.
     var onTrip = !!TRIP_SCREENS[name];
     document.body.classList.toggle("is-trip", onTrip);
+    // Installed to the home screen, the status bar takes this colour: dark on the trip
+    // screens, light on the launch screens.
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if (tc) tc.setAttribute("content", onTrip ? "#1b4332" : "#f2f8f5");
     $("pill-nav").hidden = !onTrip;
     $("pill-nav").querySelectorAll(".pn-item").forEach(function (b) {
       var on = b.getAttribute("data-nav") === name;
@@ -2289,6 +2339,7 @@
     if (name === "spend") openSpend();
     if (name === "pack") openPack();
     if (name === "summary") openSummary();
+    if (name === "media") openMedia();
   }
 
   $("pill-nav").addEventListener("click", function (e) {
@@ -2737,6 +2788,26 @@
   function checkinKey(c) { return String(c.stop_id) + "|" + String(c.member_id); }
   function isMine(s) { return T.mine.has(String(s.id)); }
 
+  // Days come from the trip's own start and end dates as well as from the stops, so
+  // Day 1, 2 and 3 exist from the moment a trip is made, their numbers never shift as
+  // stops appear, and the app can open on today even before today has anything on it.
+  function buildDays(stops) {
+    var seen = {}, days = [];
+    function add(d) { if (d && !seen[d]) { seen[d] = true; days.push(d); } }
+    var a = parseDate(state.trip && state.trip.start_date);
+    var b = parseDate(state.trip && state.trip.end_date);
+    if (a && b) {
+      var cur = new Date(a.y, a.m, a.d), end = new Date(b.y, b.m, b.d), guard = 0;
+      while (cur <= end && guard++ < 400) {
+        add(cur.getFullYear() + "-" + pad2(cur.getMonth() + 1) + "-" + pad2(cur.getDate()));
+        cur.setDate(cur.getDate() + 1);
+      }
+    }
+    (stops || []).forEach(function (s) { add(dayOf(s)); });
+    days.sort();
+    return days;
+  }
+
   function pickDay() {
     var today = todayKey(), i = T.days.indexOf(today);
     if (i >= 0) return i;
@@ -2812,10 +2883,7 @@
       }
       T.members = r[0].data || [];
       T.stops = r[1].data || [];
-      var seen = {};
-      T.days = [];
-      T.stops.forEach(function (s) { var d = dayOf(s); if (d && !seen[d]) { seen[d] = true; T.days.push(d); } });
-      T.days.sort();
+      T.days = buildDays(T.stops);
       T.dayIdx = pickDay();
       T.checkins = [];
       T.mine = new Set();
@@ -3486,10 +3554,7 @@
     ).then(function (res) {
       if (token !== T.loadToken || res.error) return;
       T.stops = res.data || [];
-      var seen = {};
-      T.days = [];
-      T.stops.forEach(function (s) { var d = dayOf(s); if (d && !seen[d]) { seen[d] = true; T.days.push(d); } });
-      T.days.sort();
+      T.days = buildDays(T.stops);
       var i = T.days.indexOf(keepDay);
       T.dayIdx = i >= 0 ? i : Math.min(T.dayIdx, Math.max(0, T.days.length - 1));
       T.drawKey = "";
@@ -4567,9 +4632,9 @@
       T.members.length ? numWord(T.members.length) + " of us" : ""
     ].filter(Boolean).join(" · ");
 
-    var days = [], seen = {};
-    stops.forEach(function (s) { var d = dayOf(s); if (d && !seen[d]) { seen[d] = true; days.push(d); } });
-    days.sort();
+    // Same day list as the Trail, so "Day 2" means the same thing on both screens;
+    // days with nothing on them are simply left out of the summary.
+    var days = buildDays(stops);
 
     var visited = stops.filter(function (s) { return sumWho(s.id).length > 0; }).length;
     var t = spendTotals();
@@ -4578,7 +4643,9 @@
     var packedN = packList.filter(function (p) { return p.packed; }).length;
 
     var stats = '<div class="sum-stats">' +
-      '<div class="sum-stat"><b>' + days.length + '</b><span>Days</span></div>' +
+      '<div class="sum-stat"><b>' + days.filter(function (d) {
+        return stops.some(function (s) { return dayOf(s) === d; });
+      }).length + '</b><span>Days</span></div>' +
       '<div class="sum-stat"><b>' + visited + '/' + stops.length + '</b><span>Stops</span></div>' +
       '<div class="sum-stat"><b>' + esc(fmtMoney(Math.round(t.total))) + '</b><span>Spend</span></div>' +
       '<div class="sum-stat"><b>' + photoCount + '</b><span>Photos</span></div>' +
@@ -4592,6 +4659,7 @@
     var body = stops.length
       ? days.map(function (d, i) {
           var list = stops.filter(function (s) { return dayOf(s) === d; });
+          if (!list.length) return "";
           var doneN = list.filter(function (s) { return sumWho(s.id).length > 0; }).length;
           return '<div class="sum-day">' +
             '<div class="st-label"><span>Day ' + (i + 1) + ' · ' + esc(dayLabel(d)) + '</span>' +
@@ -4724,6 +4792,7 @@
     $("te-start").value = "";
     $("te-end").value = "";
     $("te-pin").value = "";
+    $("te-album").value = "";
     renderCrew();
     show("tripedit");
     setTimeout(function () { $("te-name").focus(); }, 50);
@@ -4748,6 +4817,7 @@
     $("te-start").value = t.start_date ? String(t.start_date).slice(0, 10) : "";
     $("te-end").value = t.end_date ? String(t.end_date).slice(0, 10) : "";
     $("te-pin").value = t.pin != null ? String(t.pin).trim() : "";
+    $("te-album").value = t.album_url || "";
     renderCrew();
     setTripFormLocked(isEnded());
     $("te-delete").hidden = false;
@@ -4757,7 +4827,7 @@
   // Ended trips open Edit trip read-only; only Delete stays available.
   function setTripFormLocked(locked) {
     $("te-ended").hidden = !locked;
-    ["te-name", "te-start", "te-end", "te-pin", "te-person", "te-person-add", "te-cover-btn"].forEach(function (id) {
+    ["te-name", "te-start", "te-end", "te-pin", "te-album", "te-person", "te-person-add", "te-cover-btn"].forEach(function (id) {
       $(id).disabled = locked;
     });
     $("te-crew").querySelectorAll("input, button").forEach(function (el) { el.disabled = locked; });
@@ -4983,6 +5053,11 @@
     if (DATES_REQUIRED && (!start || !end)) { msg.textContent = "Pick the start and end dates"; return; }
     if (start && end && end < start) { msg.textContent = "The end date is before the start date"; return; }
     if (!/^\d{4}$/.test(pin)) { msg.textContent = "The PIN needs 4 digits"; return; }
+    var album = $("te-album").value.trim();
+    if (album && !driveFolderId(album)) {
+      msg.textContent = "That doesn't look like a Drive folder link";
+      return;
+    }
     var crew = te.crew.map(function (p) {
       return { id: p.id, name: String(p.name || "").trim(), colour: p.colour, original: p.original,
         originalGender: p.originalGender, gender: p.gender || null, photoBlob: p.photoBlob };
@@ -4993,7 +5068,8 @@
     crew.forEach(function (p) { var k = p.name.toLowerCase(); if (seen[k]) dup = p.name; seen[k] = true; });
     if (dup) { msg.textContent = "Two people are called " + dup; return; }
 
-    var tripFields = { name: name, start_date: start || null, end_date: end || null, pin: pin };
+    var tripFields = { name: name, start_date: start || null, end_date: end || null, pin: pin,
+      album_url: album || null };
     te.saving = true;
     msg.textContent = "";
     btn.disabled = true;
@@ -5091,6 +5167,49 @@
       });
     }, function (err) { fail("Couldn't save: ", { error: err }); });
   });
+
+  /* ---------- 8. Media ---------- */
+  // Canon §15: the group's own Google Drive folder, shown with Google's embedded grid
+  // (Option B). It looks like Google, not like Roadmate, and that was accepted. The
+  // embed is not an official Google feature, so it could stop working one day.
+  function driveFolderId(url) {
+    var t = String(url || "").trim();
+    if (!t) return null;
+    var m = /\/folders\/([A-Za-z0-9_-]{10,})/.exec(t) || /[?&]id=([A-Za-z0-9_-]{10,})/.exec(t);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{20,}$/.test(t)) return t;   // someone pasted the id on its own
+    return null;
+  }
+
+  function openMedia() {
+    var link = state.trip ? state.trip.album_url : null;
+    var id = driveFolderId(link);
+    var body = $("media-body");
+
+    if (!id) {
+      body.innerHTML = '<div class="tl-state">' +
+        'No album linked yet.<br><br>' +
+        'Put the group\'s photos in one Google Drive folder, set it to <b>Anyone with the link</b>, ' +
+        'then paste that link into Edit trip.' +
+        (isEnded() ? '' : '<br><button type="button" id="media-edit">Open Edit trip</button>') +
+        '</div>';
+      var btn = $("media-edit");
+      if (btn) btn.addEventListener("click", openTripEdit);
+      return;
+    }
+
+    var src = "https://drive.google.com/embeddedfolderview?id=" + encodeURIComponent(id) + "#grid";
+    var open = "https://drive.google.com/drive/folders/" + encodeURIComponent(id);
+    body.innerHTML =
+      '<iframe class="media-frame" id="media-frame" src="' + esc(src) + '" ' +
+        'title="The trip\'s Google Drive album" loading="lazy" referrerpolicy="no-referrer"></iframe>' +
+      '<a class="media-open" href="' + esc(open) + '" target="_blank" rel="noopener">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>' +
+        'Open in Drive</a>' +
+      '<p class="media-note">Anyone with the folder link can see these photos. ' +
+        'If the grid stays blank, the folder isn\'t shared with "Anyone with the link" yet.</p>';
+  }
 
   /* -- A person: photo, name, gender, and removing them -- */
   // Only these three details are kept about anyone. The photo is stored in the same
@@ -5402,6 +5521,7 @@
     else if (current.id === "screen-spend" && spendTripId === String(state.trip.id)) renderSpend();
     else if (current.id === "screen-pack" && packTripId === String(state.trip.id)) renderPacking();
     else if (current.id === "screen-summary" && sumTripId === String(state.trip.id)) renderSummary();
+    else if (current.id === "screen-media") openMedia();
   }
 
   function rpcError(res, fallback) {
