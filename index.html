@@ -465,6 +465,140 @@
   .install-hint[hidden] { display: none; }
   .install-hint b { color: var(--ink); }
 
+  /* ---------- Boot screen ----------
+     It covers the wait that already happens while the trips come back from Supabase,
+     rather than adding a wait of its own: it leaves the moment the list is ready, with
+     a short floor so it never flashes. */
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(44px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+    overflow: hidden;
+    background: linear-gradient(180deg, #040a12 0%, #0a1620 46%, #0f2820 78%, #16302a 100%);
+    opacity: 1;
+    transition: opacity .5s ease;
+  }
+  .boot[hidden] { display: none; }
+  .boot.is-gone { opacity: 0; pointer-events: none; }
+
+  .boot-grain {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .boot-topo {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    top: 4%;
+    height: 48%;
+    color: #86cfaa;
+    opacity: .12;
+  }
+  .boot-topo svg { display: block; width: 100%; height: 100%; }
+  .boot-topo path { fill: none; stroke: currentColor; stroke-width: 1.4; }
+  .boot-ridge { position: absolute; left: -12%; bottom: 0; width: 124%; display: block; }
+  .boot-ridge-far  { height: 30%; color: #24413a; }
+  .boot-ridge-near { height: 20%; color: #10201b; }
+
+  .boot-mid {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .boot-mark {
+    width: 112px;
+    height: 112px;
+    border-radius: 28px;
+    box-shadow: 0 18px 44px -14px rgba(0,0,0,.7), 0 0 60px 10px rgba(233,163,65,.16);
+  }
+  .boot-name {
+    margin: 22px 0 4px;
+    font: 700 32px var(--font-head);
+    letter-spacing: -.02em;
+    color: var(--white);
+  }
+  .boot-tag {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--amberland-200);
+  }
+
+  .boot-track { position: relative; width: 190px; height: 22px; margin: 34px 0 12px; }
+  .boot-track svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .boot-track path { fill: none; stroke: rgba(255,255,255,.16); stroke-width: 2.5;
+    stroke-linecap: round; stroke-dasharray: 7 7; }
+  .boot-dot {
+    position: absolute;
+    top: 36%;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: var(--amberland-400);
+    box-shadow: 0 0 14px 4px rgba(245,158,11,.45);
+  }
+  .boot-status { margin: 0; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.5); }
+
+  .boot-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+  }
+  .boot-foot svg { width: 16px; height: 16px; color: var(--amberland-200); opacity: .8; margin-bottom: 2px; }
+  .boot-by {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.55);
+  }
+  .boot-names {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.85);
+  }
+  .boot-ver {
+    margin-top: 4px;
+    font-family: var(--font-head);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: rgba(255,255,255,.42);
+  }
+
+  /* The same credit, kept quietly at the foot of the trip list. */
+  .appver {
+    margin: 18px 4px 0;
+    text-align: center;
+    font-family: var(--font-head);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    color: var(--ink-faint);
+  }
+
   /* ---------- Picking a place on a map ---------- */
   /* These two open on top of a sheet that is already open — the Add stop sheet, or the
      trip form — so they sit above the ordinary sheet layer and below the photo viewer.
@@ -1726,6 +1860,14 @@
   .sum-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sum-more { font-size: 12px; font-weight: 700; color: var(--slate-400); }
   .sum-empty { margin-top: 10px; }
+  .sum-credit {
+    margin-top: 14px;
+    text-align: center;
+    font-family: var(--font-head);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,.4);
+  }
   .sum-foot-note {
     margin: 8px 6px 0; font-size: 11.5px; line-height: 1.45;
     color: var(--glass-70); text-align: center;
@@ -2239,6 +2381,24 @@
       transform-origin: center; transform-box: fill-box; }
     @keyframes wing-flap { from { transform: scaleY(.55); } to { transform: scaleY(1.15); } }
 
+    /* -- Boot screen -- */
+    .boot-mark { animation: boot-float 3.2s ease-in-out infinite alternate; }
+    @keyframes boot-float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+    .boot-name { animation: name-rise .55s var(--ease-spring) .1s both; }
+    .boot-tag  { animation: name-rise .55s var(--ease-spring) .2s both; }
+    .boot-foot { animation: name-rise .55s var(--ease-spring) .34s both; }
+    .boot-track path { animation: boot-road 1.6s linear infinite; }
+    @keyframes boot-road { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -28; } }
+    .boot-dot { animation: boot-run 2.2s ease-in-out infinite; }
+    @keyframes boot-run {
+      0%   { left: 2%;   top: 52%; opacity: 0; }
+      12%  { opacity: 1; }
+      35%  { left: 34%;  top: 20%; }
+      65%  { left: 66%;  top: 60%; }
+      88%  { opacity: 1; }
+      100% { left: 98%;  top: 30%; opacity: 0; }
+    }
+
     .sky-star { animation: star-twinkle ease-in-out infinite alternate; }
     @keyframes star-twinkle { from { opacity: .15; } to { opacity: 1; } }
   }
@@ -2272,6 +2432,37 @@
 </style>
 </head>
 <body>
+<div class="boot" id="boot">
+  <div class="boot-grain" aria-hidden="true"></div>
+  <div class="boot-topo" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path d="M-20 34 C60 14 130 48 210 28 S340 6 420 22"/>
+    <path d="M-20 62 C50 42 140 78 220 56 S350 34 420 50"/>
+    <path d="M-20 92 C70 72 120 108 205 86 S345 64 420 80"/>
+    <path d="M-20 122 C60 104 135 138 215 116 S340 96 420 110"/>
+    <path d="M-20 152 C55 136 130 166 210 146 S350 126 420 140"/>
+  </svg></div>
+  <svg class="boot-ridge boot-ridge-far" viewBox="0 0 1200 220" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="M0 220 L0 126 C130 74 220 142 340 112 C460 82 530 22 650 62 C770 102 850 152 970 122 C1090 92 1150 112 1200 98 L1200 220 Z"/></svg>
+  <svg class="boot-ridge boot-ridge-near" viewBox="0 0 1200 220" preserveAspectRatio="none" fill="currentColor" aria-hidden="true"><path d="M0 220 L0 170 C110 146 180 180 300 166 C420 152 470 112 590 128 C710 144 790 184 900 170 C1010 156 1120 166 1200 150 L1200 220 Z"/></svg>
+
+  <div class="boot-mid">
+    <img class="boot-mark" src="icon-192.png" alt="" width="112" height="112">
+    <h1 class="boot-name">Roadmate</h1>
+    <p class="boot-tag">Group road trip companion</p>
+    <div class="boot-track" aria-hidden="true">
+      <svg viewBox="0 0 190 22" preserveAspectRatio="none"><path d="M4 11 C44 1 74 20 114 10 S172 4 186 9"/></svg>
+      <span class="boot-dot"></span>
+    </div>
+    <p class="boot-status">Mapping your trail…</p>
+  </div>
+
+  <div class="boot-foot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+    <span class="boot-by">Designed &amp; developed by</span>
+    <span class="boot-names">Karthik &amp; Claude</span>
+    <span class="boot-ver" id="boot-ver"></span>
+  </div>
+</div>
+
 <div class="sky" id="sky" aria-hidden="true">
   <div class="sky-grain"></div>
   <div class="sky-orb"></div>
@@ -2334,6 +2525,7 @@
     <p class="install-hint" id="install-hint" hidden>
       To get it on your home screen: tap <b>Share</b>, then <b>Add to Home Screen</b>.
     </p>
+    <p class="appver" id="appver"></p>
   </section>
 
   <!-- Trip: create / edit, one screen in two modes -->
@@ -2926,11 +3118,13 @@
       .select("*")
       .order("start_date", { ascending: true })
       .then(function (res) {
-        if (res.error) { renderTripError("Couldn't load trips. Check your connection."); return; }
+        if (res.error) { renderTripError("Couldn't load trips. Check your connection."); bootDone(); return; }
         state.trips = res.data || [];
         renderTrips();
+        bootDone();
       }, function () {
         renderTripError("Couldn't load trips. Check your connection.");
+        bootDone();
       });
   }
 
@@ -5547,7 +5741,8 @@
         : '<div class="spend-none">Nothing on the list.</div>');
 
     $("sum-body").innerHTML = stats + printBtn + body + money + pack + printBtn +
-      '<div class="sum-foot-note">Save as PDF opens your phone\'s own print sheet — pick “Save as PDF” there.</div>';
+      '<div class="sum-foot-note">Save as PDF opens your phone\'s own print sheet — pick “Save as PDF” there.</div>' +
+      '<div class="sum-credit">Roadmate v' + APP_VERSION + ' · ' + CREDIT + '</div>';
   }
 
   $("sum-body").addEventListener("click", function (e) {
@@ -6731,6 +6926,29 @@
   document.querySelectorAll("[data-back]").forEach(function (btn) {
     btn.addEventListener("click", function () { show(btn.getAttribute("data-back")); });
   });
+
+  /* ---------- Version, and the boot screen ---------- */
+  var APP_VERSION = "1.0";
+  var CREDIT = "Designed and developed by Karthik \u0026 Claude";
+
+  $("boot-ver").textContent = "v" + APP_VERSION;
+  $("appver").textContent = "Roadmate v" + APP_VERSION + " \u00b7 " + CREDIT;
+
+  var boot = { at: Date.now(), gone: false, MIN: 900, MAX: 5000 };
+
+  function bootDone() {
+    if (boot.gone) return;
+    boot.gone = true;
+    var wait = Math.max(0, boot.MIN - (Date.now() - boot.at));
+    setTimeout(function () {
+      var el = $("boot");
+      el.classList.add("is-gone");
+      // Out of the layer stack entirely once it has faded, so nothing can sit under it.
+      setTimeout(function () { el.hidden = true; }, 600);
+    }, wait);
+  }
+  // Failsafe: a slow or dead connection must never leave the splash up for good.
+  setTimeout(bootDone, boot.MAX);
 
   /* ---------- The arrival: a sky that follows the clock ---------- */
   // Four moods. Each is only a set of colours; nothing on screen knows the time of day.
