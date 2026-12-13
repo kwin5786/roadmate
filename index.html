@@ -465,6 +465,134 @@
   .install-hint[hidden] { display: none; }
   .install-hint b { color: var(--ink); }
 
+  /* ---------- Picking a place on a map ---------- */
+  /* These two open on top of a sheet that is already open — the Add stop sheet, or the
+     trip form — so they sit above the ordinary sheet layer and below the photo viewer.
+     Without this, taps meant for the map land on the form underneath. */
+  #map-sheet, #pick-sheet { z-index: 34; }
+  .map-wrap {
+    position: relative;
+    height: 48vh;
+    min-height: 260px;
+    border-radius: var(--r-tile);
+    overflow: hidden;
+    background: var(--forest-800);
+    box-shadow: inset 0 0 0 1px var(--glass-line);
+  }
+  #map-canvas { position: absolute; inset: 0; }
+  .map-state {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--forest-200);
+    background: var(--forest-800);
+  }
+  .map-state[hidden] { display: none; }
+  .map-read {
+    margin-top: 10px;
+    font: 600 14px var(--font-head);
+    font-variant-numeric: tabular-nums;
+    color: var(--white);
+  }
+  .map-read i { font-style: normal; font-weight: 500; color: var(--forest-200); }
+  /* Leaflet draws its own controls; keep them in the app's colours. */
+  .leaflet-container { background: var(--forest-800); font: inherit; }
+  .leaflet-control-attribution { font-size: 9px; background: rgba(255,255,255,.75); }
+  .leaflet-bar a { color: var(--forest-700); }
+
+  /* A and B, with the swap sitting between them. */
+  .ab { display: flex; flex-direction: column; gap: 8px; }
+  .ab-end { display: flex; flex-direction: column; gap: 6px; }
+  .ab-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--amberland-200);
+  }
+  .ab-swap {
+    align-self: flex-start;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--glass-10);
+    box-shadow: inset 0 0 0 1px var(--glass-20);
+    color: var(--forest-100);
+    font: 700 12px var(--font-body);
+    cursor: pointer;
+  }
+  .ab-swap:active { background: var(--glass-14); }
+  .ab-swap svg { width: 15px; height: 15px; }
+
+  .pick-list { display: flex; flex-direction: column; gap: 8px; }
+  .pick-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--glass-10);
+    color: var(--white);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pick-row:active { background: var(--glass-14); }
+  .pick-row span { flex: 1; min-width: 0; font-weight: 600; font-size: 14.5px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick-row i { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--forest-200);
+    font-variant-numeric: tabular-nums; flex: none; }
+  .pick-row em { font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--amberland-200); flex: none; }
+
+  /* The leg into a stop: how far it is from the one before it. */
+  .tl-leg {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 0 8px;
+    font-family: var(--font-head);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--slate-400);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tl-leg svg { width: 12px; height: 12px; flex: none; opacity: .8; }
+  .tl-leg b { flex: none; font-weight: 700; color: var(--slate-600); }
+  .tl-leg span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* "Ahead" cards are dark glass, so the same line needs light ink there. */
+  .tl-row.is-ahead .tl-leg { color: var(--glass-55); }
+  .tl-row.is-ahead .tl-leg b { color: var(--forest-100); }
+  .route-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid var(--slate-100);
+    font-family: var(--font-head);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .route-total[hidden] { display: none; }
+  .route-total b { font-size: 15px; font-weight: 700; color: var(--forest-700); }
+
   /* ---------- States ---------- */
   .state {
     padding: 22px 20px;
@@ -1692,8 +1820,9 @@
     color-scheme: dark;
   }
   .fld-i:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--forest-300); }
-  .loc-row { display: flex; gap: 8px; }
-  .loc-row .fld-i { flex: 1; min-width: 0; }
+  .loc-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .loc-row .fld-i, .loc-row .tf-i { flex: 1 1 100%; min-width: 0; }
+  .loc-row .loc-btn { flex: 1 1 auto; justify-content: center; }
   .loc-btn {
     flex: none;
     min-height: 44px;
@@ -2231,6 +2360,15 @@
       <label class="tf"><span class="tf-l">Ends <i id="te-end-opt">optional</i></span>
         <input class="tf-i" type="date" id="te-end"></label>
     </div>
+    <div class="tf"><span class="tf-l">Starting from <i>optional</i></span>
+      <input class="tf-i" type="text" id="te-startname" maxlength="60" placeholder="Home, Coimbatore" aria-label="Name of the starting point">
+      <div class="loc-row" style="margin-top:8px">
+        <input class="tf-i" type="text" id="te-startloc" placeholder="Coordinates or a Maps link">
+        <button class="loc-btn" type="button" id="te-starthere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="te-starthere-label">My location</span></button>
+        <button class="loc-btn" type="button" id="te-startmap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg>Pick on map</button>
+      </div>
+      <div class="cover-msg">Every leg is measured from here, so the first drive counts.</div>
+      </div>
     <label class="tf"><span class="tf-l">4-digit PIN</span>
       <input class="tf-i tf-pin" type="text" id="te-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"></label>
     <label class="tf"><span class="tf-l">Google Drive album <i>optional</i></span>
@@ -2325,6 +2463,7 @@
       </div>
       <div id="route-svg"></div>
       <div class="route-note" id="route-note"></div>
+      <div class="route-total" id="route-total" hidden></div>
     </div>
 
     <div class="tl" id="tl"></div>
@@ -2392,6 +2531,47 @@
     </div>
   </div>
 
+  <!-- Pick a point on a real map. Reached from a stop's Location row and from the
+       trip's starting point. Leaflet and the tiles load the first time it is opened. -->
+  <div class="sheet" id="map-sheet" hidden>
+    <div class="sheet-scrim" id="map-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Pick a point">
+      <div class="sheet-head">
+        <span class="sheet-title">Pick a point</span>
+        <button class="sheet-x" type="button" id="map-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="map-wrap">
+          <div id="map-canvas"></div>
+          <div class="map-state" id="map-state">Loading the map…</div>
+        </div>
+        <div class="map-read" id="map-read"><i>Tap anywhere on the map.</i></div>
+        <div class="sheet-msg" id="map-msg" role="alert"></div>
+      </div>
+      <div class="sheet-foot">
+        <button class="btn-primary" type="button" id="map-use" style="margin-top:0" disabled>Use this point</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reuse a place already pinned on this trip. -->
+  <div class="sheet" id="pick-sheet" hidden>
+    <div class="sheet-scrim" id="pick-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Copy a place">
+      <div class="sheet-head">
+        <span class="sheet-title">Copy from</span>
+        <button class="sheet-x" type="button" id="pick-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="pick-list" id="pick-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet" id="add-sheet" hidden>
     <div class="sheet-scrim" id="add-scrim"></div>
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
@@ -2413,11 +2593,34 @@
           <label class="fld"><span class="fld-l">Time</span>
             <input class="fld-i" type="time" id="add-time"></label>
         </div>
-        <div class="fld"><label class="fld-l" for="add-coords">Location <i>optional</i></label>
-          <div class="loc-row">
-            <input class="fld-i" type="text" id="add-coords" placeholder="Coordinates or a Maps link">
-            <button class="loc-btn" type="button" id="add-here"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="add-here-label">My location</span></button>
-          </div></div>
+        <div class="fld"><span class="fld-l">Location <i>optional</i></span>
+          <div class="ab">
+            <div class="ab-end">
+              <span class="ab-tag">A · Start</span>
+              <div class="loc-row">
+                <input class="fld-i" type="text" id="add-from" placeholder="The stop before">
+                <button class="loc-btn" type="button" data-gps="add-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>My location</span></button>
+                <button class="loc-btn" type="button" data-map="add-from"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg>Pick on map</button>
+                <button class="loc-btn" type="button" data-copy="add-from" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy from</button>
+              </div>
+            </div>
+            <button class="ab-swap" type="button" id="add-swap" aria-label="Swap start and end">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3"/><path d="M17 20V4M17 4l-3 3M17 4l3 3"/></svg>
+              <span>Swap</span>
+            </button>
+            <div class="ab-end">
+              <span class="ab-tag">B · End</span>
+              <div class="loc-row">
+                <input class="fld-i" type="text" id="add-coords" placeholder="Coordinates or a Maps link">
+                <button class="loc-btn" type="button" data-gps="add-coords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span id="add-here-label">My location</span></button>
+                <button class="loc-btn" type="button" data-map="add-coords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/></svg>Pick on map</button>
+                <button class="loc-btn" type="button" data-copy="add-coords" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copy from</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <label class="fld"><span class="fld-l">Road distance <i id="add-road-from">optional, km from the stop before</i></span>
+          <input class="fld-i" type="text" id="add-road" inputmode="decimal" placeholder="165"></label>
         <label class="fld"><span class="fld-l">Note <i>optional</i></span>
           <textarea class="fld-i fld-t" id="add-note" rows="2" maxlength="300"></textarea></label>
         <div class="fld" id="who-wrap" hidden><span class="fld-l">Who was there</span>
@@ -3089,6 +3292,12 @@
   }
   function pt(s) { return { lat: +s.lat, lng: +s.lng }; }
 
+  // Stops in the order they happen, across the whole trip rather than one day.
+  function byStopTime(a, b) {
+    var x = String(a.stop_at || ""), y = String(b.stop_at || "");
+    return x < y ? -1 : x > y ? 1 : 0;
+  }
+
   function haversine(a, b) {
     var R = 6371000, rad = Math.PI / 180;
     var dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
@@ -3098,6 +3307,111 @@
   }
 
   function fmtDist(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km"; }
+
+  // The trip's starting point, if one has been set. Every leg chains from here.
+  function tripStart() {
+    var t = state.trip;
+    if (!t || t.start_lat == null || t.start_lng == null) return null;
+    if (!isFinite(+t.start_lat) || !isFinite(+t.start_lng)) return null;
+    return { lat: +t.start_lat, lng: +t.start_lng, title: String(t.start_name || "the start") };
+  }
+
+  // What a stop is measured from: the pinned stop before it in time across the whole
+  // trip, or the trip's starting point for the first one.
+  function legFromAt(stopAt, skipId) {
+    var all = T.stops.slice().sort(byStopTime), prev = null;
+    for (var i = 0; i < all.length; i++) {
+      var x = all[i];
+      if (skipId != null && String(x.id) === String(skipId)) continue;
+      if (String(x.stop_at) >= String(stopAt)) break;
+      if (hasCoords(x)) prev = x;
+    }
+    return prev || tripStart();
+  }
+
+  // Keeps the Road distance label naming the place the leg actually starts from.
+  function refreshRoadFrom() {
+    var d = $("add-date").value, t = $("add-time").value;
+    var chain = (d && t) ? legFromAt(d + "T" + t + ":00", editStop ? editStop.id : null) : null;
+    var typedA = parseCoords($("add-from").value);
+    var hasA = typedA && typedA !== "bad";
+
+    // An empty A means "wherever the stop before ended": say which stop that is.
+    $("add-from").placeholder = chain ? truncate(chain.title, 26) : "Where you set off";
+
+    var el = $("add-road-from");
+    if (!el) return;
+    var fromName = hasA ? "A" : (chain ? truncate(chain.title, 22) : "where you set off");
+    el.textContent = "optional, km from " + fromName;
+  }
+
+  // A start typed on the stop itself wins; otherwise the chain decides.
+  function stopOwnFrom(stop) {
+    if (!stop || stop.from_lat == null || stop.from_lng == null) return null;
+    if (!isFinite(+stop.from_lat) || !isFinite(+stop.from_lng)) return null;
+    return { lat: +stop.from_lat, lng: +stop.from_lng, title: "the start you set", own: true };
+  }
+
+  function legFrom(stop) {
+    var own = stopOwnFrom(stop);
+    if (own) return own;
+    var all = T.stops.slice().sort(byStopTime);
+    var prev = null;
+    for (var i = 0; i < all.length; i++) {
+      if (String(all[i].id) === String(stop.id)) break;
+      if (hasCoords(all[i])) prev = all[i];
+    }
+    return prev || tripStart();
+  }
+
+  // Metres for the leg into this stop. A typed road distance always wins over the
+  // straight line, which runs about 40% short on a ghat road.
+  function legMeters(stop) {
+    if (stop.road_km != null && isFinite(+stop.road_km) && +stop.road_km > 0) {
+      return { m: +stop.road_km * 1000, typed: true, from: legFrom(stop) };
+    }
+    var from = legFrom(stop);
+    if (!from || !hasCoords(stop)) return null;
+    return { m: haversine(pt(from), pt(stop)), typed: false, from: from };
+  }
+
+  // prevInDay: the stop on the card directly above, if there is one. When the leg comes
+  // from exactly that stop there is no point naming it — the reader can see it.
+  function legHtml(stop, prevInDay) {
+    var leg = legMeters(stop);
+    if (!leg || !leg.from) return "";
+    // No point naming it when it's the card directly above, or when A was typed on this
+    // stop itself — "from the start you set" tells the reader nothing.
+    var obvious = leg.from.own ||
+      (prevInDay && leg.from.id != null && String(leg.from.id) === String(prevInDay.id));
+    return '<div class="tl-leg">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>' +
+      '<b>' + (leg.typed ? "" : "≈ ") + fmtDist(leg.m) + '</b>' +
+      '<span>' + esc(walkText(leg.m)) +
+        (obvious ? "" : " from " + esc(truncate(leg.from.title, 16))) + '</span>' +
+      '</div>';
+  }
+
+  // The whole trip, start point included, in time order.
+  function renderRouteTotal() {
+    var el = $("route-total");
+    if (!el) return;
+    var all = T.stops.slice().sort(byStopTime).filter(function (x) {
+      return hasCoords(x) || (x.road_km != null && isFinite(+x.road_km));
+    });
+    var total = 0, typedAny = false, legs = 0;
+    all.forEach(function (x) {
+      var leg = legMeters(x);
+      if (!leg || !leg.from) return;
+      total += leg.m;
+      legs++;
+      if (leg.typed) typedAny = true;
+    });
+    if (!legs) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<span>' + (tripStart() ? "Whole trip" : "From the first pin") +
+      (typedAny ? "" : " · straight line") + '</span><b>' + fmtDist(total) + '</b>';
+  }
   // Short hops read as a walk; anything further as a drive ("~3 h 35 min drive").
   function walkText(m) {
     if (m <= WALK_MAX_M) return "~" + Math.max(1, Math.round(m / WALK_M_PER_H * 60)) + " min walk";
@@ -3191,7 +3505,7 @@
     Promise.all([
       db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true }),
       db.from("stops")
-        .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, maps_link, note")
+        .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, from_lat, from_lng, maps_link, note, road_km")
         .eq("trip_id", tripId)
         .order("stop_at", { ascending: true }),
       db.from("trips").select("*").eq("id", tripId),
@@ -3355,6 +3669,7 @@
 
   function renderRoute(stops) {
     var a = T.active;
+    renderRouteTotal();
     $("route-next-name").textContent = a ? a.title : (stops.length ? "Day complete" : "Nothing planned");
 
     // Scenery only: background, contours and hill are decoration, not elevation data.
@@ -3460,13 +3775,13 @@
       var note = s.note ? '<p class="tl-note">' + esc(s.note) + '</p>' : '';
       var card;
       if (st === "done") {
-        card = '<div class="tl-card"><div class="tl-top">' + icon + title +
+        card = '<div class="tl-card">' + legHtml(s, stops[i - 1]) + '<div class="tl-top">' + icon + title +
           '<span class="pill pill-done">Done</span></div>' + note + photosHtml(s) + whoHtml(s) + '</div>';
       } else if (st === "ahead") {
-        card = '<div class="tl-card"><div class="tl-top">' + icon + title +
+        card = '<div class="tl-card">' + legHtml(s, stops[i - 1]) + '<div class="tl-top">' + icon + title +
           '<span class="pill pill-ahead">Ahead</span></div>' + note + photosHtml(s) + whoHtml(s) + '</div>';
       } else {
-        card = activeCardHtml(s, icon, title);
+        card = activeCardHtml(s, icon, title, stops[i - 1]);
       }
       return '<li class="tl-row is-' + st + '" data-stop="' + esc(s.id) + '">' +
         '<time class="tl-time">' + esc(timeOf(s.stop_at)) + '</time>' +
@@ -3475,13 +3790,13 @@
     applyBgs(tl);
   }
 
-  function activeCardHtml(s, icon, title) {
+  function activeCardHtml(s, icon, title, prevInDay) {
     var sid = String(s.id);
     var hereIds = new Set();
     T.checkins.forEach(function (c) { if (String(c.stop_id) === sid) hereIds.add(String(c.member_id)); });
     var here = [], ahead = [];
     T.members.forEach(function (m) { (hereIds.has(String(m.id)) ? here : ahead).push(m); });
-    return '<div class="tl-card" id="tl-active-card">' +
+    return '<div class="tl-card" id="tl-active-card">' + legHtml(s, prevInDay) +
       '<div class="tl-top">' + icon + title + '<span id="tl-badge-slot"></span></div>' + photosHtml(s) +
       '<div class="tl-bar" aria-hidden="true"><span id="tl-bar-fill"></span></div>' +
       '<div class="tl-dist" id="tl-dist"></div>' +
@@ -3576,6 +3891,10 @@
     $("add-time").value = pad2(now.getHours()) + ":" + pad2(Math.floor(now.getMinutes() / 5) * 5);
     $("add-title").value = "";
     $("add-coords").value = "";
+    $("add-from").value = "";
+    $("add-road").value = "";
+    showCopyButtons();
+    refreshRoadFrom();
     addHere.text = null;
     $("add-note").value = "";
     $("add-done").checked = false;
@@ -3605,6 +3924,11 @@
     $("add-time").value = timeOf(stop.stop_at);
     $("add-note").value = stop.note || "";
     $("add-coords").value = hasCoords(stop) ? (+stop.lat) + ", " + (+stop.lng) : "";
+    $("add-from").value = (stop.from_lat != null && stop.from_lng != null)
+      ? (+stop.from_lat) + ", " + (+stop.from_lng) : "";
+    $("add-road").value = stop.road_km != null ? String(+stop.road_km) : "";
+    showCopyButtons();
+    refreshRoadFrom();
     addHere.text = null;
     $("add-msg").textContent = "";
     // Only light an icon chip the picker actually offers; otherwise keep the stored icon_key on save.
@@ -3665,20 +3989,23 @@
   });
 
   /* -- "My location": fills the Location box with where the phone is now -- */
-  var addHere = { text: null, busy: false };   // text = what it filled in, to spot later edits
+  // text = what GPS filled into the B box, so a later edit can be spotted.
+  var addHere = { text: null, busy: false };
 
-  function fillHere(p) {
+  function fillHere(boxId, p) {
     var t = (+p.lat).toFixed(5) + ", " + (+p.lng).toFixed(5);
-    $("add-coords").value = t;
-    addHere.text = t;
+    $(boxId).value = t;
+    addHere.text = boxId === "add-coords" ? t : addHere.text;
+    refreshRoadFrom();
   }
 
-  $("add-here").addEventListener("click", function () {
-    if (addHere.busy) return;
-    var btn = this, msg = $("add-msg"), label = $("add-here-label");
+  $("add-sheet").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-gps]");
+    if (!btn || addHere.busy) return;
+    var boxId = btn.dataset.gps, msg = $("add-msg"), label = btn.querySelector("span");
     msg.textContent = "";
     // The Trail is already watching position; reuse a fix from the last minute.
-    if (geo.fix && geo.fixAt && Date.now() - geo.fixAt < 60000) { fillHere(geo.fix); return; }
+    if (geo.fix && geo.fixAt && Date.now() - geo.fixAt < 60000) { fillHere(boxId, geo.fix); return; }
     if (!navigator.geolocation) { msg.textContent = "This phone can't share its location here"; return; }
     addHere.busy = true;
     btn.disabled = true;
@@ -3686,7 +4013,201 @@
     function done() { addHere.busy = false; btn.disabled = false; label.textContent = "My location"; }
     navigator.geolocation.getCurrentPosition(function (pos) {
       done();
-      fillHere({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      fillHere(boxId, { lat: pos.coords.latitude, lng: pos.coords.longitude });
+    }, function (err) {
+      done();
+      msg.textContent = err && err.code === 1
+        ? "Location is blocked — allow it in your browser settings"
+        : "Couldn't get your location. Try again in the open";
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
+
+  /* -- Pick a point on a real map (OpenStreetMap through Leaflet) --
+     Leaflet is fetched the first time the map is opened, so the app costs nothing extra
+     on launch, and if it can't be fetched the Location box still works exactly as before. */
+  var LEAFLET_BASE = "https://unpkg.com/leaflet@1.9.4/dist/";
+  var leafletPromise = null;
+
+  function loadLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise(function (resolve, reject) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = LEAFLET_BASE + "leaflet.css";
+      document.head.appendChild(css);
+      var js = document.createElement("script");
+      js.src = LEAFLET_BASE + "leaflet.js";
+      js.async = true;
+      js.onload = function () { window.L ? resolve(window.L) : reject(new Error("no L")); };
+      js.onerror = function () { leafletPromise = null; reject(new Error("couldn't load")); };
+      document.head.appendChild(js);
+    });
+    return leafletPromise;
+  }
+
+  // target: the input the chosen point is written into.
+  var mapPick = { target: null, lat: null, lng: null, map: null, dot: null };
+
+  function mapReadout() {
+    var ok = mapPick.lat != null;
+    $("map-read").innerHTML = ok
+      ? mapPick.lat.toFixed(5) + ", " + mapPick.lng.toFixed(5)
+      : "<i>Tap anywhere on the map.</i>";
+    $("map-use").disabled = !ok;
+  }
+
+  function setPin(L, lat, lng) {
+    mapPick.lat = lat;
+    mapPick.lng = lng;
+    if (mapPick.dot) mapPick.dot.setLatLng([lat, lng]);
+    else mapPick.dot = L.circleMarker([lat, lng], {
+      radius: 9, weight: 3, color: "#ffffff", fillColor: "#d95d39", fillOpacity: 1
+    }).addTo(mapPick.map);
+    mapReadout();
+  }
+
+  // Where to open the map: what's already in the box, then the trip's start point,
+  // then the last pinned stop, then wherever the phone says it is.
+  function mapStartView() {
+    var typed = parseCoords($(mapPick.target).value);
+    if (typed && typed !== "bad") return { lat: typed.lat, lng: typed.lng, z: 15, pin: true };
+    var st = tripStart();
+    if (st) return { lat: st.lat, lng: st.lng, z: 11, pin: false };
+    var pinned = (T.stops || []).filter(hasCoords);
+    if (pinned.length) {
+      var last = pinned[pinned.length - 1];
+      return { lat: +last.lat, lng: +last.lng, z: 11, pin: false };
+    }
+    if (geo.fix) return { lat: geo.fix.lat, lng: geo.fix.lng, z: 13, pin: false };
+    return { lat: 20, lng: 78, z: 4, pin: false };
+  }
+
+  function openMapPick(targetId) {
+    mapPick.target = targetId;
+    mapPick.lat = null;
+    mapPick.lng = null;
+    mapPick.dot = null;
+    $("map-msg").textContent = "";
+    $("map-state").hidden = false;
+    $("map-state").textContent = "Loading the map…";
+    mapReadout();
+    $("map-sheet").hidden = false;
+    loadLeaflet().then(function (L) {
+      $("map-state").hidden = true;
+      if (mapPick.map) { mapPick.map.remove(); mapPick.map = null; }
+      var v = mapStartView();
+      mapPick.map = L.map("map-canvas", { zoomControl: true }).setView([v.lat, v.lng], v.z);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(mapPick.map);
+      mapPick.map.on("click", function (e) { setPin(L, e.latlng.lat, e.latlng.lng); });
+      // The sheet was hidden while the map was built, so it has to be remeasured.
+      setTimeout(function () { if (mapPick.map) mapPick.map.invalidateSize(); }, 60);
+      if (v.pin) setPin(L, v.lat, v.lng);
+    }).catch(function () {
+      $("map-state").hidden = false;
+      $("map-state").textContent = "The map couldn't load. Paste coordinates in the box instead — " +
+        "long-press the spot in Google Maps and copy the numbers.";
+    });
+  }
+
+  function closeMapPick() {
+    $("map-sheet").hidden = true;
+    if (mapPick.map) { mapPick.map.remove(); mapPick.map = null; }
+    mapPick.dot = null;
+  }
+
+  $("map-cancel").addEventListener("click", closeMapPick);
+  $("map-scrim").addEventListener("click", closeMapPick);
+  $("map-use").addEventListener("click", function () {
+    if (mapPick.lat == null) return;
+    var box = $(mapPick.target);
+    box.value = mapPick.lat.toFixed(5) + ", " + mapPick.lng.toFixed(5);
+    if (mapPick.target === "add-coords") addHere.text = null;   // not a GPS fix: don't mark it verified
+    closeMapPick();
+  });
+
+  /* -- Copy from: reuse a place already pinned on this trip -- */
+  // Copy from only has something to offer once a place has been pinned.
+  function showCopyButtons() {
+    var on = placesToCopy().length > 0;
+    $("add-sheet").querySelectorAll("[data-copy]").forEach(function (b) { b.hidden = !on; });
+  }
+
+  function placesToCopy() {
+    var out = [], seen = {};
+    var st = tripStart();
+    if (st) { out.push({ title: st.title, lat: st.lat, lng: st.lng, tag: "Start" }); seen[st.lat.toFixed(5) + "," + st.lng.toFixed(5)] = true; }
+    T.stops.slice().sort(byStopTime).reverse().forEach(function (x) {
+      if (!hasCoords(x)) return;
+      var k = (+x.lat).toFixed(5) + "," + (+x.lng).toFixed(5);
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ title: x.title, lat: +x.lat, lng: +x.lng, tag: "" });
+    });
+    return out.slice(0, 10);
+  }
+
+  function openCopyFrom(targetId) {
+    var places = placesToCopy();
+    $("pick-list").innerHTML = places.map(function (p, i) {
+      return '<button class="pick-row" type="button" data-i="' + i + '">' +
+        '<span>' + esc(p.title) + '</span>' +
+        (p.tag ? '<em>' + esc(p.tag) + '</em>' : '') +
+        '<i>' + p.lat.toFixed(3) + ", " + p.lng.toFixed(3) + '</i></button>';
+    }).join("");
+    $("pick-list").dataset.target = targetId;
+    $("pick-sheet").hidden = false;
+  }
+
+  $("pick-cancel").addEventListener("click", function () { $("pick-sheet").hidden = true; });
+  $("pick-scrim").addEventListener("click", function () { $("pick-sheet").hidden = true; });
+  $("pick-list").addEventListener("click", function (e) {
+    var b = e.target.closest(".pick-row");
+    if (!b) return;
+    var p = placesToCopy()[+b.dataset.i];
+    if (!p) return;
+    $(this.dataset.target).value = p.lat.toFixed(5) + ", " + p.lng.toFixed(5);
+    if (this.dataset.target === "add-coords") addHere.text = null;
+    $("pick-sheet").hidden = true;
+  });
+
+  $("add-date").addEventListener("input", refreshRoadFrom);
+  $("add-time").addEventListener("input", refreshRoadFrom);
+  $("add-from").addEventListener("input", refreshRoadFrom);
+
+  // One handler for both ends: each button names the box it fills.
+  $("add-sheet").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-map], [data-copy]");
+    if (!b) return;
+    if (b.dataset.map) openMapPick(b.dataset.map);
+    else openCopyFrom(b.dataset.copy);
+  });
+
+  $("add-swap").addEventListener("click", function () {
+    var a = $("add-from"), bEnd = $("add-coords");
+    var tmp = a.value;
+    a.value = bEnd.value;
+    bEnd.value = tmp;
+    addHere.text = null;
+    refreshRoadFrom();
+  });
+  $("te-startmap").addEventListener("click", function () { openMapPick("te-startloc"); });
+
+  $("te-starthere").addEventListener("click", function () {
+    var btn = this, label = $("te-starthere-label"), msg = $("te-msg");
+    msg.textContent = "";
+    function put(p) { $("te-startloc").value = (+p.lat).toFixed(5) + ", " + (+p.lng).toFixed(5); }
+    if (geo.fix && geo.fixAt && Date.now() - geo.fixAt < 60000) { put(geo.fix); return; }
+    if (!navigator.geolocation) { msg.textContent = "This phone can't share its location here"; return; }
+    btn.disabled = true;
+    label.textContent = "Locating…";
+    function done() { btn.disabled = false; label.textContent = "My location"; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      done();
+      put({ lat: pos.coords.latitude, lng: pos.coords.longitude });
     }, function (err) {
       done();
       msg.textContent = err && err.code === 1
@@ -3716,8 +4237,19 @@
     if (!date || !time) { msg.textContent = "Pick a date and time"; return; }
     var loc = parseCoords($("add-coords").value);
     if (loc === "bad") {
-      msg.textContent = "No coordinates in that. Short Maps links don't include them.";
+      msg.textContent = "No coordinates in B. Short Maps links don't include them.";
       return;
+    }
+    var fromLoc = parseCoords($("add-from").value);
+    if (fromLoc === "bad") {
+      msg.textContent = "No coordinates in A. Short Maps links don't include them.";
+      return;
+    }
+    var roadRaw = $("add-road").value.trim();
+    var roadKm = null;
+    if (roadRaw) {
+      roadKm = +roadRaw.replace(/[^0-9.]/g, "");
+      if (!isFinite(roadKm) || roadKm <= 0) { msg.textContent = "Road distance should be a number of km"; return; }
     }
     var note = $("add-note").value.trim();
     var alreadyDone = $("add-done").checked;
@@ -3753,6 +4285,9 @@
       lat: loc ? loc.lat : null,
       lng: loc ? loc.lng : null,
       maps_link: loc ? (loc.link || keepLink) : null,
+      from_lat: fromLoc ? fromLoc.lat : null,
+      from_lng: fromLoc ? fromLoc.lng : null,
+      road_km: roadKm,
       note: note || null
     };
     // A location taken from the phone's GPS while standing at the stop is a real fix, not
@@ -3873,7 +4408,7 @@
     var keepDay = currentDay();
     return Promise.resolve(
       db.from("stops")
-        .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, maps_link, note")
+        .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, from_lat, from_lng, maps_link, note, road_km")
         .eq("trip_id", state.trip.id)
         .order("stop_at", { ascending: true })
     ).then(function (res) {
@@ -5089,6 +5624,12 @@
     coverMsg("");
   }
 
+  // "12.3456, 77.1234" | "" for the trip's starting point box.
+  function startBoxText(t) {
+    return (t && t.start_lat != null && t.start_lng != null)
+      ? (+t.start_lat).toFixed(5) + ", " + (+t.start_lng).toFixed(5) : "";
+  }
+
   function coverMsg(text, isError) {
     var el = $("te-cover-msg");
     el.textContent = text;
@@ -5118,6 +5659,8 @@
     $("te-end").value = "";
     $("te-pin").value = "";
     $("te-album").value = "";
+    $("te-startname").value = "";
+    $("te-startloc").value = "";
     renderCrew();
     show("tripedit");
     setTimeout(function () { $("te-name").focus(); }, 50);
@@ -5143,6 +5686,8 @@
     $("te-end").value = t.end_date ? String(t.end_date).slice(0, 10) : "";
     $("te-pin").value = t.pin != null ? String(t.pin).trim() : "";
     $("te-album").value = t.album_url || "";
+    $("te-startname").value = t.start_name || "";
+    $("te-startloc").value = startBoxText(t);
     renderCrew();
     setTripFormLocked(isEnded());
     $("te-delete").hidden = false;
@@ -5152,7 +5697,8 @@
   // Ended trips open Edit trip read-only; only Delete stays available.
   function setTripFormLocked(locked) {
     $("te-ended").hidden = !locked;
-    ["te-name", "te-start", "te-end", "te-pin", "te-album", "te-person", "te-person-add", "te-cover-btn"].forEach(function (id) {
+    ["te-name", "te-start", "te-end", "te-pin", "te-album", "te-person", "te-person-add", "te-cover-btn",
+      "te-startname", "te-startloc", "te-starthere", "te-startmap"].forEach(function (id) {
       $(id).disabled = locked;
     });
     $("te-crew").querySelectorAll("input, button").forEach(function (el) { el.disabled = locked; });
@@ -5393,8 +5939,17 @@
     crew.forEach(function (p) { var k = p.name.toLowerCase(); if (seen[k]) dup = p.name; seen[k] = true; });
     if (dup) { msg.textContent = "Two people are called " + dup; return; }
 
+    var startLoc = parseCoords($("te-startloc").value);
+    if (startLoc === "bad") {
+      msg.textContent = "No coordinates in the starting point. Short Maps links don't include them.";
+      return;
+    }
+    var startName = $("te-startname").value.trim();
     var tripFields = { name: name, start_date: start || null, end_date: end || null, pin: pin,
-      album_url: album || null };
+      album_url: album || null,
+      start_name: startName || null,
+      start_lat: startLoc ? startLoc.lat : null,
+      start_lng: startLoc ? startLoc.lng : null };
     te.saving = true;
     msg.textContent = "";
     btn.disabled = true;
