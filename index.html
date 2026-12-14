@@ -1594,6 +1594,58 @@
   }
   .tl-add-icon svg { width: 18px; height: 18px; }
 
+  /* Stops still missing a map pin: a quiet count under Add stop, and the sheet it opens.
+     This sits on the dark Trail surface, under the white cards — so it takes the same
+     glass-and-light-ink treatment as .tl-add, never white-card ink. */
+  .tl-nopin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 11px 14px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--glass-10);
+    box-shadow: inset 0 0 0 1px var(--glass-16);
+    color: var(--glass-85);
+    font: 700 13px var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  .tl-nopin:active { background: var(--glass-14); }
+  .tl-nopin > svg { width: 17px; height: 17px; flex: none; opacity: .85; }
+  .tl-nopin .nopin-txt { flex: 1; min-width: 0; }
+  .nopin-chev { flex: none; display: grid; place-items: center; color: var(--glass-55); }
+  .nopin-chev svg { width: 16px; height: 16px; display: block; }
+
+  .nopin-why { margin: 0 2px 12px; font-size: 13px; line-height: 1.5; color: var(--glass-70); }
+  .nopin-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: var(--r-tile);
+    background: var(--glass-10);
+    color: var(--white);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .nopin-row:active { background: var(--glass-14); }
+  .nopin-row .nopin-txt { flex: 1; min-width: 0; }
+  .nopin-row b {
+    display: block; font: 700 14.5px var(--font-body);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .nopin-row i {
+    display: block; margin-top: 2px; font-style: normal;
+    font-size: 11.5px; font-weight: 600; color: var(--forest-200);
+    font-variant-numeric: tabular-nums;
+  }
+
   /* Foot of every day: Add stop (left, wide) and End trip (right). */
   .tl-actions { display: flex; gap: 10px; margin-top: 12px; }
   .tl-actions .tl-add { flex: 1; min-width: 0; margin-top: 0; }
@@ -2764,6 +2816,24 @@
     </div>
   </div>
 
+  <!-- Stops that still have no map pin. Opens from the foot of the Trail, over nothing
+       else, so it stays on the ordinary sheet layer. Tapping a row closes it first. -->
+  <div class="sheet" id="nopin-sheet" hidden>
+    <div class="sheet-scrim" id="nopin-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="nopin-title">
+      <div class="sheet-head">
+        <span class="sheet-title" id="nopin-title">Stops without a pin</span>
+        <button class="sheet-x" type="button" id="nopin-cancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <p class="nopin-why">Without a pin a stop can't be measured, and it won't nudge you when you arrive. Tap one to add its location.</p>
+        <div class="pick-list" id="nopin-list"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="sheet" id="add-sheet" hidden>
     <div class="sheet-scrim" id="add-scrim"></div>
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Add a stop">
@@ -3586,6 +3656,13 @@
       '</div>';
   }
 
+  // Stops with no B pin, in the order they happen. A stop without one can't be measured
+  // to, won't nudge at 200 m, and drops out of the chain — legFromAt() skips it, so the
+  // stop after it quietly measures from further back.
+  function noPinStops() {
+    return T.stops.filter(function (s) { return !hasCoords(s); }).sort(byStopTime);
+  }
+
   // The whole trip, start point included, in time order.
   function renderRouteTotal() {
     var el = $("route-total");
@@ -3956,9 +4033,20 @@
           '</button>' +
           '<button class="tl-end" type="button" id="tl-end"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>End trip</button>' +
         '</div>';
+    // Counted across the whole trip, not the viewed day: the point is to catch the one
+    // forgotten on day 3 while looking at day 1. Nothing is rendered when every stop is
+    // pinned, and nothing on an ended trip, where there is no way to fix it anyway.
+    var missing = isEnded() ? [] : noPinStops();
+    var pinCard = !missing.length ? '' :
+      '<button class="tl-nopin" type="button" id="tl-nopin">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><path d="M4 4l16 16"/></svg>' +
+        '<span class="nopin-txt">' + missing.length + (missing.length === 1 ? ' stop has' : ' stops have') + ' no map pin</span>' +
+        '<span class="nopin-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span>' +
+      '</button>';
     if (!stops.length) {
       tl.innerHTML = '<div class="tl-state">' +
-        (T.stops.length ? "Nothing on this day." : "No stops yet.") + '</div>' + addCard;
+        (T.stops.length ? "Nothing on this day." : "No stops yet.") + '</div>' + addCard + pinCard;
       return;
     }
     tl.innerHTML = '<ol class="tl-list">' + stops.map(function (s, i) {
@@ -3980,7 +4068,7 @@
       return '<li class="tl-row is-' + st + '" data-stop="' + esc(s.id) + '">' +
         '<time class="tl-time">' + esc(timeOf(s.stop_at)) + '</time>' +
         '<span class="tl-dot" aria-hidden="true"></span>' + card + '</li>';
-    }).join("") + '</ol>' + addCard;
+    }).join("") + '</ol>' + addCard + pinCard;
     applyBgs(tl);
   }
 
@@ -4169,6 +4257,7 @@
     if (isEnded()) return;   // read-only: cards don't open (photos above still do)
     if (e.target.closest("#tl-end")) { askEndTrip(); return; }
     if (e.target.closest("#tl-add")) { openAddSheet(); return; }
+    if (e.target.closest("#tl-nopin")) { openNoPin(); return; }
     if (e.target.closest("#tl-nudge")) { if (T.active) openStopSheet(T.active); return; }
     var row = e.target.closest(".tl-row");
     if (!row) return;
@@ -4180,6 +4269,49 @@
   $("add-scrim").addEventListener("click", closeSheet);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("add-sheet").hidden) closeSheet();
+  });
+
+  /* -- Stops without a map pin -- */
+  // Built fresh on every open, like Copy from, so it can never show a stale list.
+  function openNoPin() {
+    var list = noPinStops();
+    $("nopin-list").innerHTML = list.map(function (s) {
+      var d = dayOf(s);
+      var n = T.days.indexOf(d);
+      var when = [n >= 0 ? "Day " + (n + 1) : "", dayLabel(d), timeOf(s.stop_at)]
+        .filter(Boolean).join(" · ");
+      return '<button class="nopin-row" type="button" data-stop="' + esc(s.id) + '">' +
+        '<span class="nopin-txt"><b>' + esc(s.title) + '</b><i>' + esc(when) + '</i></span>' +
+        '<span class="nopin-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span>' +
+        '</button>';
+    }).join("");
+    $("nopin-sheet").hidden = false;
+  }
+
+  function closeNoPin() { $("nopin-sheet").hidden = true; }
+
+  $("nopin-cancel").addEventListener("click", closeNoPin);
+  $("nopin-scrim").addEventListener("click", closeNoPin);
+
+  $("nopin-list").addEventListener("click", function (e) {
+    var b = e.target.closest(".nopin-row");
+    if (!b || T.animating) return;
+    var id = b.getAttribute("data-stop");
+    var s = T.stops.filter(function (x) { return String(x.id) === String(id); })[0];
+    closeNoPin();                       // one sheet at a time: no stacking, no z-index
+    if (!s) { reloadStops(); return; }
+    var i = T.days.indexOf(dayOf(s));
+    // The edit sheet's "Who was there" chips are read from T.checkins, which only ever
+    // holds the viewed day. Move to the stop's own day and let its check-ins land first,
+    // or the chip row would show nobody ticked on a stop people had checked into.
+    if (i < 0 || i === T.dayIdx) { openStopSheet(s); return; }
+    T.dayIdx = i;
+    syncTabs(false);
+    renderDay();
+    loadDayCheckins().then(function (r) {
+      if (r && r.changed) renderDay();
+      openStopSheet(s);
+    }, function () { openStopSheet(s); });
   });
 
   /* -- "My location": fills the Location box with where the phone is now -- */
@@ -6928,7 +7060,7 @@
   });
 
   /* ---------- Version, and the boot screen ---------- */
-  var APP_VERSION = "1.0";
+  var APP_VERSION = "1.1";
   var CREDIT = "Designed and developed by Karthik \u0026 Claude";
 
   $("boot-ver").textContent = "v" + APP_VERSION;
