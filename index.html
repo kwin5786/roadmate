@@ -2195,37 +2195,6 @@
     cursor: pointer;
   }
 
-  /* Offline notice. Deliberately opaque: it has to read the same over the light launch
-     screens and the dark trip screens, so it brings its own surface rather than trusting
-     whatever it lands on. Below the sheet layer (30), above the pill nav (10). */
-  .offbar {
-    position: fixed;
-    left: 50%;
-    bottom: max(14px, env(safe-area-inset-bottom));
-    z-index: 20;
-    width: min(448px, calc(100% - 32px));
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 14px;
-    background: #0f2f1f;
-    box-shadow: inset 0 0 0 1px rgba(245,158,11,.45), 0 10px 28px rgba(0,0,0,.42);
-    color: #f5c877;
-    font: 600 12.5px var(--font-body);
-    line-height: 1.45;
-    text-align: center;
-    transform: translateX(-50%);
-    cursor: pointer;
-  }
-  .offbar[hidden] { display: none; }
-  .offbar b { display: block; font-size: 13px; color: #fff; margin-bottom: 2px; }
-  /* Clear of the pill nav on the trip screens. */
-  body.is-trip .offbar { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 76px); }
-  /* The bar floats over the scrolling lists, so the foot of each needs room to clear it
-     — otherwise the last card can never be scrolled out from under it. */
-  body.is-off .tl,
-  body.is-off .spend-body { padding-bottom: 200px; }
-  body.is-off:not(.is-trip) .app { padding-bottom: 116px; }
-
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
@@ -3052,7 +3021,6 @@
       Media
     </button>
   </nav>
-  <button class="offbar" type="button" id="offbar" hidden></button>
 </main>
 
 <script>
@@ -3072,20 +3040,6 @@
     rose: "#f43f5e"
   };
   var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-  // Offline on the very first run, the library may not be there. Say so plainly rather
-  // than throwing on the next line and leaving a blank screen.
-  if (!window.supabase || !window.supabase.createClient) {
-    var boot = document.getElementById("boot");
-    if (boot) boot.hidden = true;
-    document.body.innerHTML =
-      '<div style="max-width:420px;margin:0 auto;padding:60px 24px;font:600 15px system-ui;' +
-      'color:#0f2f1f;line-height:1.55;text-align:center">' +
-      '<p style="font:700 20px system-ui;margin:0 0 10px">Roadmate can\'t start</p>' +
-      '<p style="font-weight:500;color:#475569;margin:0">It needs a connection the first time it opens. ' +
-      'Find some signal, then open it again — after that it will work offline.</p></div>';
-    return;
-  }
 
   var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -3126,166 +3080,6 @@
   function isEnded() { return !!(state.trip && state.trip.ended_at); }
 
   function colourOf(name) { return PEOPLE[String(name || "").toLowerCase()] || "#94a3b8"; }
-
-  /* ---------- Offline read: the last plan that loaded, kept on the phone ----------
-     Canon §3 as narrowed in Session I: no offline WRITES. Nothing is ever queued and
-     nothing is ever synced — a save with no signal fails exactly as it always has. All
-     this does is replace the error card with the last copy that loaded, so the plan
-     stays readable in a dead patch. sw.js is untouched and still caches nothing. */
-  var CACHE_PREFIX = "roadmate_cache_";
-  var offline = { on: false, at: null };
-
-  function cacheSave(key, data) {
-    try { storeSet(CACHE_PREFIX + key, JSON.stringify({ at: Date.now(), d: data })); } catch (e) {}
-  }
-
-  function cacheRead(key) {
-    var raw = storeGet(CACHE_PREFIX + key);
-    if (!raw) return null;
-    try {
-      var o = JSON.parse(raw);
-      return (o && o.d) ? o : null;
-    } catch (e) { return null; }
-  }
-
-  // "2:40 pm", or "Friday 19 Dec, 2:40 pm" once it is no longer today.
-  function cacheTime(at) {
-    var d = new Date(at);
-    if (!at || isNaN(d.getTime())) return "";
-    var h = d.getHours(), ap = h < 12 ? "am" : "pm", hh = (h % 12) || 12;
-    var key = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-    var clock = hh + ":" + pad2(d.getMinutes()) + " " + ap;
-    return key === todayKey() ? clock : dayLabel(key) + ", " + clock;
-  }
-
-  function setOffline(on, at) {
-    offline.on = !!on;
-    offline.at = on ? (at || null) : null;
-    document.body.classList.toggle("is-off", offline.on);
-    var el = $("offbar");
-    if (!el) return;
-    if (!offline.on) { el.hidden = true; return; }
-    var when = cacheTime(offline.at);
-    el.hidden = false;
-    el.innerHTML = '<b>Offline — showing the last copy' + (when ? ' from ' + esc(when) : '') + '</b>' +
-      'Nothing will save until you have signal. Tap to try again.';
-  }
-
-  // Everything the trip needs to be readable, written whenever a real load has just
-  // rendered. Never writes while offline: a cached screen must not overwrite the cache.
-  function cacheTrip() {
-    if (offline.on || !state.trip || !state.member) return;
-    var id = String(state.trip.id);
-    var prev = cacheRead("trip_" + id);
-    var old = (prev && prev.d) || {};
-    var me = String(state.member.id);
-    // T.mine is authoritative for me across the whole trip; T.checkins is authoritative
-    // for the day on screen. Drop both of those slices from the old copy, keep the rest.
-    var dayIds = {};
-    dayStops().forEach(function (x) { dayIds[String(x.id)] = true; });
-    var rows = (old.checkins || []).filter(function (c) {
-      return String(c.member_id) !== me && !dayIds[String(c.stop_id)];
-    });
-    var seen = {};
-    rows.forEach(function (c) { seen[String(c.stop_id) + "|" + String(c.member_id)] = true; });
-    function add(stopId, memberId) {
-      var k = String(stopId) + "|" + String(memberId);
-      if (seen[k]) return;
-      seen[k] = true;
-      rows.push({ stop_id: stopId, member_id: memberId });
-    }
-    (T.checkins || []).forEach(function (c) { add(c.stop_id, c.member_id); });
-    (T.mine ? Array.from(T.mine) : []).forEach(function (sid) { add(sid, state.member.id); });
-    cacheSave("trip_" + id, {
-      trip: state.trip,
-      members: (T.members && T.members.length) ? T.members : (old.members || []),
-      stops: T.stops || [],
-      photos: T.photos || [],
-      checkins: rows,
-      // Only overwrite these when the screen that owns them has actually loaded this trip.
-      expenses: spendTripId === id ? (T.expenses || []) : (old.expenses || []),
-      packing: packTripId === id ? (T.packing || []) : (old.packing || [])
-    });
-  }
-
-  // A dead patch fails in milliseconds. One bar of signal does something worse: the
-  // request sits there. Either way a load has to end, or the cache below never fires
-  // and the screen stays on "Loading…" forever.
-  var LOAD_TIMEOUT_MS = 6000;
-
-  function withTimeout(p) {
-    return new Promise(function (resolve) {
-      var settled = false;
-      var t = setTimeout(function () {
-        if (settled) return;
-        settled = true;
-        resolve({ data: null, error: { message: "No answer from the network", timeout: true } });
-      }, LOAD_TIMEOUT_MS);
-      Promise.resolve(p).then(function (res) {
-        if (settled) return;
-        settled = true; clearTimeout(t); resolve(res);
-      }, function (err) {
-        if (settled) return;
-        settled = true; clearTimeout(t);
-        resolve({ data: null, error: { message: (err && err.message) || "Request failed" } });
-      });
-    });
-  }
-
-  // Only a network failure gets the cached copy. A real database error — a policy, a
-  // constraint — must still show its own message, or a genuine fault would hide behind
-  // a reassuring "offline" banner and stale data.
-  function looksOffline(err) {
-    if (!err) return false;
-    if (err.timeout) return true;
-    if (navigator.onLine === false) return true;
-    return /fetch|network|disconnect|offline|timed? ?out|load failed/i.test(String(err.message || ""));
-  }
-
-  // The crew, saved as soon as the PIN is passed. cacheTrip() needs an identity and so
-  // can only run once you are inside; this runs before that, which is the difference
-  // between a trip you have entered being readable offline and showing an error card.
-  function cacheMembers(list) {
-    if (offline.on || !state.trip || !list || !list.length) return;
-    var id = String(state.trip.id);
-    var prev = cacheRead("trip_" + id);
-    var d = (prev && prev.d) || {};
-    d.trip = state.trip;
-    d.members = list;
-    cacheSave("trip_" + id, d);
-  }
-
-  // A quiet failure — a day tab, a background refresh — should still raise the banner.
-  function noteOffline(err) {
-    if (!looksOffline(err)) return;
-    var c = cachedTrip();
-    if (c) setOffline(true, c.at);
-  }
-
-  function cachedTrip() {
-    if (!state.trip) return null;
-    return cacheRead("trip_" + String(state.trip.id));
-  }
-
-  // Check-ins are stored for the whole trip, so who-was-where survives a day switch.
-  function applyCachedCheckins(rows) {
-    var me = state.member ? String(state.member.id) : "";
-    T.checkins = (rows || []).map(function (c) { return { stop_id: c.stop_id, member_id: c.member_id }; });
-    T.mine = new Set();
-    T.checkins.forEach(function (c) { if (String(c.member_id) === me) T.mine.add(String(c.stop_id)); });
-  }
-
-  // The banner is the retry: whichever screen is open reloads from the network.
-  $("offbar").addEventListener("click", function () {
-    var n = current ? current.id.replace("screen-", "") : "trips";
-    if (n === "trips") loadTrips();
-    else if (n === "trail") loadTrail();
-    else if (n === "who") openWho();
-    else if (n === "spend") openSpend();
-    else if (n === "pack") openPack();
-    else if (n === "summary") loadSummary();
-    else loadTrips();
-  });
 
   /* ---------- Screen switching ---------- */
   var current = null;
@@ -3390,29 +3184,18 @@
 
   function loadTrips() {
     renderTripSkeleton();
-    withTimeout(db.from("trips").select("*").order("start_date", { ascending: true }))
+    db.from("trips")
+      .select("*")
+      .order("start_date", { ascending: true })
       .then(function (res) {
-        if (res.error) { tripsFromCache(res.error); bootDone(); return; }
+        if (res.error) { renderTripError("Couldn't load trips. Check your connection."); bootDone(); return; }
         state.trips = res.data || [];
-        setOffline(false);
-        cacheSave("trips", state.trips);
         renderTrips();
         bootDone();
+      }, function () {
+        renderTripError("Couldn't load trips. Check your connection.");
+        bootDone();
       });
-  }
-
-  // With no signal this is the whole way in: the picker, and the PIN, which is on the
-  // cached trip row and was always checked in the browser rather than on the server.
-  function tripsFromCache(err) {
-    var c = looksOffline(err) ? cacheRead("trips") : null;
-    if (!c || !c.d || !c.d.length) {
-      setOffline(false);
-      renderTripError("Couldn't load trips. Check your connection.");
-      return;
-    }
-    state.trips = c.d;
-    setOffline(true, c.at);
-    renderTrips();
   }
 
   $("trip-list").addEventListener("click", function (e) {
@@ -3527,81 +3310,51 @@
     state.member = null;
     if (!saved) { openWho(); return; }
     // Re-check the stored member against this trip so renames and deletions are picked up.
-    withTimeout(db.from("members")
+    db.from("members")
       .select("id, name, colour, photo_url, gender")
       .eq("id", saved.id)
       .eq("trip_id", state.trip.id)
-      .limit(1))
+      .limit(1)
       .then(function (res) {
-        if (res.error) { if (!(looksOffline(res.error) && memberFromCache(saved))) openWho(); return; }
+        if (res.error) { openWho(); return; }
         var row = (res.data || [])[0];
         if (!row) { storeDel(MEMBER_KEY); openWho(); return; }
         state.member = { id: row.id, name: row.name, colour: row.colour, photo_url: row.photo_url, gender: row.gender };
         storeSet(MEMBER_KEY, JSON.stringify(state.member));
-        setOffline(false);
         showDone();
-      });
+      }, function () { openWho(); });
   }
 
   /* ---------- 3. Identity ---------- */
-  // Drawn from state.members, so the same markup serves a live load and a cached one.
-  function renderPeople() {
-    var people = $("people");
-    if (!state.members.length) {
-      people.innerHTML = '<div class="state" style="width:100%">No one has been added to this trip yet.</div>';
-      return;
-    }
-    people.innerHTML = state.members.map(function (m, i) {
-      return '<button class="person" type="button" data-index="' + i + '">' +
-        '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true">' +
-        (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="">' : '') + '</span>' +
-        esc(m.name) + '</button>';
-    }).join("");
-  }
-
   function openWho() {
     var people = $("people");
     people.innerHTML = '<div class="state" style="width:100%">Loading the crew…</div>';
     show("who");
-    withTimeout(db.from("members")
+    db.from("members")
       .select("id, name, colour, photo_url, gender")
       .eq("trip_id", state.trip.id)
-      .order("name", { ascending: true }))
+      .order("name", { ascending: true })
       .then(function (res) {
         if (res.error) {
-          if (looksOffline(res.error) && crewFromCache()) return;
           people.innerHTML = '<div class="state is-error" style="width:100%">Couldn\'t load the crew. Check your connection.' +
             '<br><button type="button" id="retry-who">Try again</button></div>';
           $("retry-who").addEventListener("click", openWho);
           return;
         }
-        setOffline(false);
         state.members = res.data || [];
-        cacheMembers(state.members);
-        renderPeople();
+        if (!state.members.length) {
+          people.innerHTML = '<div class="state" style="width:100%">No one has been added to this trip yet.</div>';
+          return;
+        }
+        people.innerHTML = state.members.map(function (m, i) {
+          return '<button class="person" type="button" data-index="' + i + '">' +
+            '<span class="swatch" style="background:' + colourOf(m.colour) + '" aria-hidden="true">' +
+            (m.photo_url ? '<img src="' + esc(m.photo_url) + '" alt="">' : '') + '</span>' +
+            esc(m.name) + '</button>';
+        }).join("");
+      }, function () {
+        people.innerHTML = '<div class="state is-error" style="width:100%">Couldn\'t load the crew.</div>';
       });
-  }
-
-  // The stored identity, confirmed against the cached crew instead of the server.
-  function memberFromCache(saved) {
-    var c = cachedTrip();
-    var list = (c && c.d && c.d.members) || [];
-    var row = list.filter(function (m) { return String(m.id) === String(saved.id); })[0];
-    if (!row) return false;
-    state.member = { id: row.id, name: row.name, colour: row.colour, photo_url: row.photo_url, gender: row.gender };
-    setOffline(true, c.at);
-    showDone();
-    return true;
-  }
-
-  function crewFromCache() {
-    var c = cachedTrip();
-    var list = (c && c.d && c.d.members) || [];
-    if (!list.length) return false;
-    state.members = list;
-    setOffline(true, c.at);
-    renderPeople();
-    return true;
   }
 
   $("people").addEventListener("click", function (e) {
@@ -4008,31 +3761,7 @@
     img.src = url;
   }
 
-  // The plan as it last loaded. Everything reads normally; only the photos, which live
-  // on Supabase as web addresses, stay blank until there is signal again.
-  function trailFromCache() {
-    var c = cachedTrip();
-    var d = (c && c.d) || null;
-    if (!d || !d.stops || !d.stops.length) return false;
-    T.members = d.members || [];
-    T.stops = d.stops || [];
-    T.photos = d.photos || [];
-    applyCachedCheckins(d.checkins);
-    T.days = buildDays(T.stops);
-    T.dayIdx = pickDay();
-    T.loadedDays = new Set();
-    T.legBase = {};
-    T.drawKey = "";
-    T.popKeys = {};
-    T.ready = true;
-    setOffline(true, c.at);
-    renderTabs();
-    renderDay();
-    return true;
-  }
-
-  function trailError(err) {
-    if (looksOffline(err) && trailFromCache()) return;
+  function trailError() {
     $("tl").innerHTML = '<div class="tl-state">Couldn\'t load the trail. Check your connection.' +
       '<br><button type="button" id="retry-trail">Try again</button></div>';
     $("retry-trail").addEventListener("click", function () {
@@ -4045,18 +3774,17 @@
     var token = ++T.loadToken;
     var tripId = state.trip.id;
     Promise.all([
-      withTimeout(db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true })),
-      withTimeout(db.from("stops")
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true }),
+      db.from("stops")
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, from_lat, from_lng, maps_link, note, road_km")
         .eq("trip_id", tripId)
-        .order("stop_at", { ascending: true })),
-      withTimeout(db.from("trips").select("*").eq("id", tripId)),
-      withTimeout(db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
-        .eq("trip_id", tripId).order("created_at", { ascending: true }))
+        .order("stop_at", { ascending: true }),
+      db.from("trips").select("*").eq("id", tripId),
+      db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
+        .eq("trip_id", tripId).order("created_at", { ascending: true })
     ]).then(function (r) {
       if (token !== T.loadToken) return;
-      if (r[0].error || r[1].error) { trailError(r[0].error || r[1].error); return; }
-      setOffline(false);
+      if (r[0].error || r[1].error) { trailError(); return; }
       T.photos = r[3].error ? [] : (r[3].data || []);
       if (!r[2].error) {
         var row = (r[2].data || [])[0];
@@ -4075,13 +3803,13 @@
       T.popKeys = {};
       if (!T.stops.length) { T.ready = true; renderTabs(); renderDay(); return; }
       // Whole-trip check-ins for the current member drive the widget progress.
-      return withTimeout(
+      return Promise.resolve(
         db.from("checkins").select("stop_id")
           .in("stop_id", T.stops.map(function (s) { return s.id; }))
           .eq("member_id", state.member.id)
       ).then(function (res) {
         if (token !== T.loadToken) return;
-        if (res.error) { trailError(res.error); return; }
+        if (res.error) { trailError(); return; }
         (res.data || []).forEach(function (c) { T.mine.add(String(c.stop_id)); });
         return loadDayCheckins().then(function () {
           if (token !== T.loadToken) return;
@@ -4103,10 +3831,10 @@
     if (!stops.length) return Promise.resolve(null);
     var ids = stops.map(function (s) { return String(s.id); });
     var me = state.member ? String(state.member.id) : "";
-    return withTimeout(
+    return Promise.resolve(
       db.from("checkins").select("stop_id, member_id").in("stop_id", stops.map(function (s) { return s.id; }))
     ).then(function (res) {
-      if (res.error) { noteOffline(res.error); return null; }
+      if (res.error) return null;
       var idSet = new Set(ids);
       var firstLoad = !T.loadedDays.has(day);
       var rows = res.data || [];
@@ -4185,9 +3913,6 @@
     renderTimeline(stops, activeIdx);
     T.popKeys = {};
     updateDistance();
-    // One call site for the whole trip cache: whatever just rendered is what gets kept.
-    // It returns immediately when offline, so a cached screen never rewrites the cache.
-    cacheTrip();
   }
 
   function renderWidget() {
@@ -5361,46 +5086,38 @@
     }
     if (T.members.length) { loadExpenses(); return; }
     var token = ++spendToken;
-    withTimeout(
+    Promise.resolve(
       db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", state.trip.id).order("name", { ascending: true })
     ).then(function (r) {
       if (token !== spendToken) return;
-      if (r.error) { spendError(r.error); return; }
+      if (r.error) { spendError(); return; }
       T.members = r.data || [];
-      cacheMembers(T.members);
       loadExpenses();
+    }, function () {
+      if (token === spendToken) spendError();
     });
   }
 
   function loadExpenses() {
     var token = ++spendToken;
     var tripId = state.trip.id;
-    return withTimeout(
+    return Promise.resolve(
       db.from("expenses")
         .select("id, payer_id, title, amount, spent_at")
         .eq("trip_id", tripId)
         .order("spent_at", { ascending: false })
     ).then(function (res) {
       if (token !== spendToken) return;
-      if (res.error) { spendError(res.error); return; }
-      setOffline(false);
+      if (res.error) { spendError(); return; }
       T.expenses = res.data || [];
       spendTripId = String(tripId);
       renderSpend();
-      cacheTrip();
+    }, function () {
+      if (token === spendToken) spendError();
     });
   }
 
-  function spendError(err) {
-    var c = looksOffline(err) ? cachedTrip() : null;
-    var d = (c && c.d) || null;
-    if (d && (d.expenses || []).length) {
-      T.members = (T.members && T.members.length) ? T.members : (d.members || []);
-      T.expenses = d.expenses;
-      setOffline(true, c.at);
-      renderSpend();
-      return;
-    }
+  function spendError() {
     $("spend-body").innerHTML = '<div class="tl-state">Couldn\'t load spending. Check your connection.' +
       '<br><button type="button" id="retry-spend">Try again</button></div>';
     $("retry-spend").addEventListener("click", function () {
@@ -5648,46 +5365,38 @@
     }
     if (T.members.length) { loadPacking(); return; }
     var token = ++packToken;
-    withTimeout(
+    Promise.resolve(
       db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", state.trip.id).order("name", { ascending: true })
     ).then(function (r) {
       if (token !== packToken) return;
-      if (r.error) { packError(r.error); return; }
+      if (r.error) { packError(); return; }
       T.members = r.data || [];
-      cacheMembers(T.members);
       loadPacking();
+    }, function () {
+      if (token === packToken) packError();
     });
   }
 
   function loadPacking() {
     var token = ++packToken;
     var tripId = state.trip.id;
-    return withTimeout(
+    return Promise.resolve(
       db.from("packing")
         .select("id, item, packed, packed_by, added_by")
         .eq("trip_id", tripId)
         .order("created_at", { ascending: true })
     ).then(function (res) {
       if (token !== packToken) return;
-      if (res.error) { packError(res.error); return; }
-      setOffline(false);
+      if (res.error) { packError(); return; }
       T.packing = res.data || [];
       packTripId = String(tripId);
       renderPacking();
-      cacheTrip();
+    }, function () {
+      if (token === packToken) packError();
     });
   }
 
-  function packError(err) {
-    var c = looksOffline(err) ? cachedTrip() : null;
-    var d = (c && c.d) || null;
-    if (d && (d.packing || []).length) {
-      T.members = (T.members && T.members.length) ? T.members : (d.members || []);
-      T.packing = d.packing;
-      setOffline(true, c.at);
-      renderPacking();
-      return;
-    }
+  function packError() {
     $("pack-body").innerHTML = '<div class="tl-state">Couldn\'t load the packing list. Check your connection.' +
       '<br><button type="button" id="retry-pack">Try again</button></div>';
     $("retry-pack").addEventListener("click", function () {
@@ -6002,21 +5711,21 @@
     var token = ++sumToken;
     var tripId = state.trip.id;
     Promise.all([
-      withTimeout(db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true })),
-      withTimeout(db.from("stops")
+      db.from("members").select("id, name, colour, photo_url, gender").eq("trip_id", tripId).order("name", { ascending: true }),
+      db.from("stops")
         .select("id, stop_at, day_date, title, group_key, icon_key, lat, lng, note")
         .eq("trip_id", tripId)
-        .order("stop_at", { ascending: true })),
-      withTimeout(db.from("expenses").select("id, payer_id, title, amount, spent_at")
-        .eq("trip_id", tripId).order("spent_at", { ascending: false })),
-      withTimeout(db.from("packing").select("id, item, packed, packed_by, added_by")
-        .eq("trip_id", tripId).order("created_at", { ascending: true })),
-      withTimeout(db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
-        .eq("trip_id", tripId).order("created_at", { ascending: true })),
-      withTimeout(db.from("trips").select("*").eq("id", tripId))
+        .order("stop_at", { ascending: true }),
+      db.from("expenses").select("id, payer_id, title, amount, spent_at")
+        .eq("trip_id", tripId).order("spent_at", { ascending: false }),
+      db.from("packing").select("id, item, packed, packed_by, added_by")
+        .eq("trip_id", tripId).order("created_at", { ascending: true }),
+      db.from("stop_photos").select("id, stop_id, added_by, path, thumb_path, created_at")
+        .eq("trip_id", tripId).order("created_at", { ascending: true }),
+      db.from("trips").select("*").eq("id", tripId)
     ]).then(function (r) {
       if (token !== sumToken) return;
-      if (r[0].error || r[1].error) { sumError(r[0].error || r[1].error); return; }
+      if (r[0].error || r[1].error) { sumError(); return; }
       if (!r[5].error) {
         var row = (r[5].data || [])[0];
         if (!row) { tripGone(); return; }
@@ -6030,13 +5739,12 @@
       if (!r[4].error) T.photos = r[4].data || [];
       if (!S.stops.length) { S.checkins = []; sumTripId = String(tripId); renderSummary(); return; }
       // Every member's check-ins for the whole trip, not just the day the Trail is showing.
-      return withTimeout(
+      return Promise.resolve(
         db.from("checkins").select("stop_id, member_id").in("stop_id", S.stops.map(function (s) { return s.id; }))
       ).then(function (res) {
         if (token !== sumToken) return;
         S.checkins = res.error ? [] : (res.data || []);
         sumTripId = String(tripId);
-        setOffline(false);
         renderSummary();
       });
     }).catch(function () {
@@ -6044,22 +5752,7 @@
     });
   }
 
-  function sumError(err) {
-    var c = looksOffline(err) ? cachedTrip() : null;
-    var d = (c && c.d) || null;
-    if (d && d.stops && d.stops.length) {
-      T.members = d.members || [];
-      S.stops = d.stops;
-      S.checkins = (d.checkins || []).map(function (x) {
-        return { stop_id: x.stop_id, member_id: x.member_id };
-      });
-      T.expenses = d.expenses || [];
-      T.packing = d.packing || [];
-      T.photos = d.photos || [];
-      setOffline(true, c.at);
-      renderSummary();
-      return;
-    }
+  function sumError() {
     $("sum-body").innerHTML = '<div class="tl-state">Couldn\'t build the summary. Check your connection.' +
       '<br><button type="button" id="retry-sum">Try again</button></div>';
     $("retry-sum").addEventListener("click", function () {
@@ -7367,7 +7060,7 @@
   });
 
   /* ---------- Version, and the boot screen ---------- */
-  var APP_VERSION = "1.3";
+  var APP_VERSION = "1.1";
   var CREDIT = "Designed and developed by Karthik \u0026 Claude";
 
   $("boot-ver").textContent = "v" + APP_VERSION;
