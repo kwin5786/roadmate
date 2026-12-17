@@ -1322,15 +1322,23 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
+    overflow: hidden;
     font: 700 11px var(--font-body);
     color: var(--white);
     box-shadow: 0 0 0 2px var(--forest-700);
   }
   .av-stack .av:first-child { margin-left: 0; }
   .av-stack.is-muted .av { filter: grayscale(1); opacity: .45; }
-  /* A person's photo fills their avatar; without one the coloured initial stands. */
+  /* A person's photo fills their avatar; without one the coloured initial stands.
+     min-width/min-height 0 is load-bearing: these containers are grids, and a grid
+     item's automatic minimum size refuses to shrink a photo below its own aspect
+     ratio. Without it a portrait photo ignores height:100%, grows past the circle
+     (spilling out of .av, mis-cropped to the top in .crew-av and .pp-prev), and
+     object-fit never gets a square box to crop into. Square and landscape photos
+     happen to look fine, which is what makes it easy to miss. */
   .av img, .swatch img, .crew-av img, .pp-prev img {
-    width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block;
+    width: 100%; height: 100%; min-width: 0; min-height: 0;
+    border-radius: 50%; object-fit: cover; display: block;
   }
 
   .route-card {
@@ -7367,7 +7375,7 @@
   });
 
   /* ---------- Version, and the boot screen ---------- */
-  var APP_VERSION = "1.3";
+  var APP_VERSION = "1.4";
   var CREDIT = "Designed and developed by Karthik \u0026 Claude";
 
   $("boot-ver").textContent = "v" + APP_VERSION;
